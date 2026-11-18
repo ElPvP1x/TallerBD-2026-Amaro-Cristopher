@@ -48,7 +48,13 @@ Por último agregué algunas validaciones con CHECK para que la fecha prevista d
 
 Cómo crear la base de datos
 
-En phpMyAdmin se puede ir a la pestaña Importar, elegir el archivo base_datos.sql de la carpeta sql y darle Continuar, o también se puede desde la terminal con el comando mysql -u root -p < sql/base_datos.sql, y yo lo probé en MariaDB 10.4 con XAMPP.
+El script ya no crea la base de datos, porque en el servidor cada quien tiene una base asignada y no hay permisos para crear otra, así que primero se selecciona la base donde se va a instalar y después en phpMyAdmin se va a la pestaña Importar, se elige el archivo base_datos.sql de la carpeta sql y se le da Continuar, o también se puede desde la terminal con el comando mysql -u usuario -p nombre_de_la_base < sql/base_datos.sql, y como el script borra las tablas al inicio se puede ejecutar desde cero las veces que sea necesario.
+
+Corrección del primer avance
+
+En la revisión el script falló en MariaDB 11.8 con el error 1901 al crear la tabla prestamo, porque la columna generada equipo_activo se calcula a partir de id_equipo y esa columna tenía una llave foránea con ON UPDATE CASCADE, algo que MariaDB no permite ya que el cascade cambiaría id_equipo por dentro sin que se recalcule la columna generada, y en mi equipo no salió el error porque XAMPP trae MariaDB 10.4, que no hace esa validación.
+
+Al probar la corrección en MariaDB 11.8 apareció el mismo error con id_usuario_recibe, que se usa en un CHECK y también tenía ON UPDATE CASCADE, así que cambié todas las llaves foráneas de prestamo a ON UPDATE RESTRICT, lo cual no afecta al sistema porque los id son AUTO_INCREMENT y nunca se modifican, y después de eso el script se ejecutó completo en MariaDB 11.8.6 dos veces seguidas desde cero y con un usuario que solo tiene permisos sobre su propia base.
 
 Cómo está organizado el repo
 

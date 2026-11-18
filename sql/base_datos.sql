@@ -4,11 +4,19 @@
 -- tablas, claves primarias, claves foráneas y relaciones
 
 
-DROP DATABASE IF EXISTS prestamos_equipo;
-CREATE DATABASE prestamos_equipo
-    CHARACTER SET utf8mb4
-    COLLATE utf8mb4_unicode_ci;
-USE prestamos_equipo;
+-- El script se ejecuta dentro de la base de datos que ya este seleccionada
+-- (por ejemplo la base asignada en el servidor), por eso no crea la base.
+
+SET NAMES utf8mb4;
+
+-- Borrar las tablas si ya existen, de la que depende de otras a la que no
+-- depende de nadie, para poder ejecutar el script desde cero varias veces
+DROP TABLE IF EXISTS prestamo;
+DROP TABLE IF EXISTS equipo;
+DROP TABLE IF EXISTS solicitante;
+DROP TABLE IF EXISTS usuario;
+DROP TABLE IF EXISTS categoria;
+DROP TABLE IF EXISTS departamento;
 
 
 -- Tabla: departamento
@@ -122,18 +130,24 @@ CREATE TABLE prestamo (
 
     PRIMARY KEY (id_prestamo),
 
+    -- En esta tabla las FK usan ON UPDATE RESTRICT y no CASCADE porque
+    -- id_equipo se usa en la columna generada equipo_activo e id_usuario_recibe
+    -- se usa en un CHECK, y MariaDB no permite que esas columnas tengan una FK
+    -- con CASCADE (error 1901), ya que el cascade las cambiaria sin volver a
+    -- calcular la columna generada ni revisar el CHECK. Los id son
+    -- AUTO_INCREMENT y nunca se modifican, asi que RESTRICT no afecta al sistema.
     CONSTRAINT fk_prestamo_equipo FOREIGN KEY (id_equipo)
         REFERENCES equipo (id_equipo)
-        ON UPDATE CASCADE ON DELETE RESTRICT,
+        ON UPDATE RESTRICT ON DELETE RESTRICT,
     CONSTRAINT fk_prestamo_solicitante FOREIGN KEY (id_solicitante)
         REFERENCES solicitante (id_solicitante)
-        ON UPDATE CASCADE ON DELETE RESTRICT,
+        ON UPDATE RESTRICT ON DELETE RESTRICT,
     CONSTRAINT fk_prestamo_usuario_entrega FOREIGN KEY (id_usuario_entrega)
         REFERENCES usuario (id_usuario)
-        ON UPDATE CASCADE ON DELETE RESTRICT,
+        ON UPDATE RESTRICT ON DELETE RESTRICT,
     CONSTRAINT fk_prestamo_usuario_recibe FOREIGN KEY (id_usuario_recibe)
         REFERENCES usuario (id_usuario)
-        ON UPDATE CASCADE ON DELETE RESTRICT,
+        ON UPDATE RESTRICT ON DELETE RESTRICT,
 
     -- Un equipo solo puede tener un prestamo activo a la vez
     -- UNIQUE admite varios NULL, es decir, varios prestamos ya devueltos
