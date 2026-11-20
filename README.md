@@ -10,7 +10,7 @@ La idea de este proyecto es hacer una aplicación web sencilla donde se registre
 
 Avance 1, la base de datos
 
-En esta primera parte solo está la estructura de la base de datos, que se encuentra en el archivo base_datos.sql dentro de la carpeta sql y que crea la base prestamos_equipo con sus tablas, llaves y relaciones.
+En esta primera parte solo está la estructura de la base de datos, que se encuentra en el archivo base_datos.sql dentro de la carpeta sql y que crea las tablas con sus llaves y relaciones.
 
 Diagrama
 
@@ -56,10 +56,28 @@ En la revisión el script falló en MariaDB 11.8 con el error 1901 al crear la t
 
 Al probar la corrección en MariaDB 11.8 apareció el mismo error con id_usuario_recibe, que se usa en un CHECK y también tenía ON UPDATE CASCADE, así que cambié todas las llaves foráneas de prestamo a ON UPDATE RESTRICT, lo cual no afecta al sistema porque los id son AUTO_INCREMENT y nunca se modifican, y después de eso el script se ejecutó completo en MariaDB 11.8.6 dos veces seguidas desde cero y con un usuario que solo tiene permisos sobre su propia base.
 
+Avance 2, el frontend
+
+En esta parte hice la interfaz del sistema solo con HTML, CSS y JavaScript, sin frameworks ni librerías externas, y todavía no se conecta a la base de datos, así que las tablas muestran datos de ejemplo escritos a mano.
+
+Son siete páginas que están en la carpeta web, el inicio de sesión, el panel de inicio con los totales y los préstamos que requieren atención, préstamos, equipos, solicitantes, catálogos para departamentos y categorías, y usuarios.
+
+Los formularios tienen los mismos campos que las tablas de la base de datos y usan los mismos nombres, por ejemplo id_equipo o fecha_devolucion_prevista, para que en el siguiente avance solo haya que recibirlos en PHP.
+
+Todas las páginas comparten un solo archivo de estilos en css/estilos.css y un solo archivo de JavaScript en js/app.js, de modo que si cambio un color o un comportamiento se cambia en todo el sistema.
+
+El diseño es responsivo, en computadora el menú está fijo a la izquierda y en el celular se esconde y se abre con un botón, y las tablas se convierten en tarjetas para que no haya que moverse de lado.
+
+Con JavaScript hice el buscador y los filtros de las tablas, las ventanas para agregar y editar, la confirmación antes de dar de baja, los avisos cuando algo se guarda, el modo oscuro y la validación de los formularios, que revisa por ejemplo que la fecha prevista de devolución no sea antes de hoy.
+
+Algunas reglas de la base de datos también se ven en la interfaz, en el formulario de préstamo solo aparecen los equipos disponibles, los equipos se dan de baja en lugar de borrarse y en catálogos no se puede eliminar un departamento o categoría que ya tiene registros, igual que con el ON DELETE RESTRICT.
+
+Para verlo basta con abrir web/login.html en el navegador.
+
 Cómo está organizado el repo
 
-En la carpeta sql van los scripts de la base de datos y en la carpeta docs van el diagrama y la documentación.
+En la carpeta sql van los scripts de la base de datos, en la carpeta web van las páginas del sistema con sus estilos y su JavaScript, y en la carpeta docs van el diagrama y la documentación.
 
 Lo que falta
 
-Todavía falta el frontend, el backend en PHP y la entrega final, que va a llevar los datos de prueba, el procedimiento almacenado, la función, el trigger y el manual de instalación.
+Todavía falta el backend en PHP y la entrega final, que va a llevar los datos de prueba, el procedimiento almacenado, la función, el trigger y el manual de instalación.
