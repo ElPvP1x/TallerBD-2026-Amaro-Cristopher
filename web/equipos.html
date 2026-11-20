@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Equipos · Préstamos de equipo</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%234338ca%27/%3E%3Crect x=%278%27 y=%279%27 width=%2716%27 height=%2710%27 rx=%271.5%27 fill=%27none%27 stroke=%27white%27 stroke-width=%272%27/%3E%3Cpath d=%27M6 23h20%27 stroke=%27white%27 stroke-width=%272%27 stroke-linecap=%27round%27/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="css/estilos.css">
+    <script>try { if (localStorage.getItem('tema') === 'oscuro') document.documentElement.dataset.tema = 'oscuro'; } catch (e) {}</script>
+</head>
+<body>
+    <div class="velo" id="velo"></div>
+
+    <div class="app">
+
+        <aside class="lateral">
+            <div class="marca">
+                <span class="marca-logo"><span class="icono i-equipo"></span></span>
+                <div>
+                    <p class="marca-titulo">Préstamos de equipo</p>
+                    <p class="marca-sub">Soporte y Servicios Tecnológicos</p>
+                </div>
+            </div>
+
+            <p class="menu-titulo">General</p>
+            <nav class="menu" aria-label="General">
+                <a href="index.html"><span class="icono i-inicio"></span>Inicio</a>
+                <a href="prestamos.html"><span class="icono i-prestamo"></span>Préstamos<span class="contador" title="Préstamos vencidos">2</span></a>
+            </nav>
+
+            <p class="menu-titulo">Registros</p>
+            <nav class="menu" aria-label="Registros">
+                <a href="equipos.html" class="activo"><span class="icono i-equipo"></span>Equipos</a>
+                <a href="solicitantes.html"><span class="icono i-personas"></span>Solicitantes</a>
+                <a href="catalogos.html"><span class="icono i-catalogo"></span>Catálogos</a>
+            </nav>
+
+            <p class="menu-titulo">Administración</p>
+            <nav class="menu" aria-label="Administración">
+                <a href="usuarios.html"><span class="icono i-escudo"></span>Usuarios</a>
+            </nav>
+
+            <div class="perfil">
+                <span class="avatar">LM</span>
+                <div class="perfil-datos">
+                    <p class="perfil-nombre">Laura Méndez</p>
+                    <p class="perfil-rol">Administrador</p>
+                </div>
+                <a href="login.html" class="btn-icono" title="Cerrar sesión" aria-label="Cerrar sesión"><span class="icono i-salir"></span></a>
+            </div>
+        </aside>
+
+        <div class="principal">
+            <header class="barra">
+                <button class="btn-icono btn-menu" id="btnMenu" aria-label="Abrir menú" aria-expanded="false"><span class="icono i-menu"></span></button>
+                <p class="ruta">Registros / <b>Equipos</b></p>
+                <div class="barra-acciones">
+                    <button class="btn-icono tema" aria-label="Cambiar entre modo claro y oscuro"><span class="icono i-luna"></span><span class="icono i-sol"></span></button>
+                </div>
+            </header>
+
+            <main class="contenido">
+
+                <div class="encabezado aparecer">
+                    <div>
+                        <h1>Equipos</h1>
+                        <p>Inventario de equipo bajo resguardo del departamento</p>
+                    </div>
+                    <button class="btn btn-primario" data-abrir="ventanaEquipo"><span class="icono i-mas"></span>Nuevo equipo</button>
+                </div>
+
+                <section class="tarjeta aparecer">
+                    <div class="herramientas">
+                        <label class="buscador">
+                            <span class="icono i-buscar"></span>
+                            <input type="search" placeholder="Buscar por inventario, marca o modelo" data-tabla="tablaEquipos" aria-label="Buscar equipos">
+                        </label>
+                        <div class="chips" data-tabla="tablaEquipos">
+                            <button class="chip activo" data-filtro="todos" aria-pressed="true">Todos</button>
+                            <button class="chip" data-filtro="disponible" aria-pressed="false">Disponibles</button>
+                            <button class="chip" data-filtro="prestado" aria-pressed="false">Prestados</button>
+                            <button class="chip" data-filtro="mantenimiento" aria-pressed="false">Mantenimiento</button>
+                            <button class="chip" data-filtro="baja" aria-pressed="false">Baja</button>
+                        </div>
+                    </div>
+
+                    <div class="tabla-caja">
+                        <table class="tabla" id="tablaEquipos">
+                            <thead>
+                                <tr>
+                                    <th>Inventario</th>
+                                    <th>Equipo</th>
+                                    <th>Categoría</th>
+                                    <th>Estado</th>
+                                    <th>Condición</th>
+                                    <th><span class="oculta">Acciones</span></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr data-estado="prestado" data-valores='{"num_inventario": "LAP-001", "descripcion": "Laptop Dell Latitude 5440", "id_categoria": "1", "marca": "Dell", "modelo": "Latitude 5440", "estado": "Prestado", "condicion": "Bueno"}'>
+                                    <td data-titulo="Inventario" class="codigo">LAP-001</td>
+                                    <td data-titulo="Equipo"><span class="celda-principal">Laptop Dell Latitude 5440</span><span class="celda-sub">Dell · Latitude 5440</span></td>
+                                    <td data-titulo="Categoría">Laptop</td>
+                                    <td data-titulo="Estado"><span class="etiqueta azul">Prestado</span></td>
+                                    <td data-titulo="Condición">Bueno</td>
+                                    <td class="acciones">
+                                        <button class="btn-icono" data-abrir="ventanaEquipo" data-titulo="Editar equipo" aria-label="Editar LAP-001"><span class="icono chico i-editar"></span></button>
+                                    </td>
+                                </tr>
+                                <tr data-estado="disponible" data-valores='{"num_inventario": "LAP-002", "descripcion": "Laptop Dell Latitude 5440", "id_categoria": "1", "marca": "Dell", "modelo": "Latitude 5440", "estado": "Disponible", "condicion": "Bueno"}'>
+                                    <td data-titulo="Inventario" class="codigo">LAP-002</td>
+                                    <td data-titulo="Equipo"><span class="celda-principal">Laptop Dell Latitude 5440</span><span class="celda-sub">Dell · Latitude 5440</span></td>
+                                    <td data-titulo="Categoría">Laptop</td>
+                                    <td data-titulo="Estado"><span class="etiqueta verde">Disponible</span></td>
+                                    <td data-titulo="Condición">Bueno</td>
+                                    <td class="acciones">
+                                        <button class="btn-icono" data-abrir="ventanaEquipo" data-titulo="Editar equipo" aria-label="Editar LAP-002"><span class="icono chico i-editar"></span></button>
+                                        <button class="btn-icono peligro" data-confirmar="LAP-002 quedará con estado Baja. No se borra, para conservar su historial de préstamos." data-hecho="LAP-002 dado de baja" aria-label="Dar de baja LAP-002"><span class="icono chico i-basura"></span></button>
+                                    </td>
+                                </tr>
+                                <tr data-estado="prestado" data-valores='{"num_inventario": "LAP-003", "descripcion": "Laptop HP ProBook 450 G9", "id_categoria": "1", "marca": "HP", "modelo": "ProBook 450 G9", "estado": "Prestado", "condicion": "Regular"}'>
+                                    <td data-titulo="Inventario" class="codigo">LAP-003</td>
+                                    <td data-titulo="Equipo"><span class="celda-principal">Laptop HP ProBook 450 G9</span><span class="celda-sub">HP · ProBook 450 G9</span></td>
+                                    <td data-titulo="Categoría">Laptop</td>
+                                    <td data-titulo="Estado"><span class="etiqueta azul">Prestado</span></td>
+                                    <td data-titulo="Condición">Regular</td>
+                                    <td class="acciones">
+                                        <button class="btn-icono" data-abrir="ventanaEquipo" data-titulo="Editar equipo" aria-label="Editar LAP-003"><span class="icono chico i-editar"></span></button>
+                                    </td>
+                                </tr>
+                                <tr data-estado="mantenimiento" data-valores='{"num_inventario": "LAP-004", "descripcion": "Laptop Lenovo ThinkPad E14", "id_categoria": "1", "marca": "Lenovo", "modelo": "ThinkPad E14", "estado": "Mantenimiento", "condicion": "Dañado", "observaciones": "Bisagra rota, en revisión"}'>
+                                    <td data-titulo="Inventario" class="codigo">LAP-004</td>
+                                    <td data-titulo="Equipo"><span class="celda-principal">Laptop Lenovo ThinkPad E14</span><span class="celda-sub">Lenovo · ThinkPad E14</span></td>
+                                    <td data-titulo="Categoría">Laptop</td>
+                                    <td data-titulo="Estado"><span class="etiqueta ambar">Mantenimiento</span></td>
+                                    <td data-titulo="Condición">Dañado</td>
+                                    <td class="acciones">
+                                        <button class="btn-icono" data-abrir="ventanaEquipo" data-titulo="Editar equipo" aria-label="Editar LAP-004"><span class="icono chico i-editar"></span></button>
+                                        <button class="btn-icono peligro" data-confirmar="LAP-004 quedará con estado Baja. No se borra, para conservar su historial de préstamos." data-hecho="LAP-004 dado de baja" aria-label="Dar de baja LAP-004"><span class="icono chico i-basura"></span></button>
+                                    </td>
+                                </tr>
+                                <tr data-estado="disponible" data-valores='{"num_inventario": "LAP-005", "descripcion": "Laptop HP ProBook 450 G9", "id_categoria": "1", "marca": "HP", "modelo": "ProBook 450 G9", "estado": "Disponible", "condicion": "Bueno"}'>
+                                    <td data-titulo="Inventario" class="codigo">LAP-005</td>
+                                    <td data-titulo="Equipo"><span class="celda-principal">Laptop HP ProBook 450 G9</span><span class="celda-sub">HP · ProBook 450 G9</span></td>
+                                    <td data-titulo="Categoría">Laptop</td>
+                                    <td data-titulo="Estado"><span class="etiqueta verde">Disponible</span></td>
+                                    <td data-titulo="Condición">Bueno</td>
+                                    <td class="acciones">
+                                        <button class="btn-icono" data-abrir="ventanaEquipo" data-titulo="Editar equipo" aria-label="Editar LAP-005"><span class="icono chico i-editar"></span></button>
+                                        <button class="btn-icono peligro" data-confirmar="LAP-005 quedará con estado Baja. No se borra, para conservar su historial de préstamos." data-hecho="LAP-005 dado de baja" aria-label="Dar de baja LAP-005"><span class="icono chico i-basura"></span></button>
+                                    </td>
+                                </tr>
+                                <tr data-estado="prestado" data-valores='{"num_inventario": "PRY-001", "descripcion": "Proyector Epson PowerLite E20", "id_categoria": "2", "marca": "Epson", "modelo": "PowerLite E20", "estado": "Prestado", "condicion": "Bueno"}'>
+                                    <td data-titulo="Inventario" class="codigo">PRY-001</td>
+                                    <td data-titulo="Equipo"><span class="celda-principal">Proyector Epson PowerLite E20</span><span class="celda-sub">Epson · PowerLite E20</span></td>
+                                    <td data-titulo="Categoría">Proyector</td>
+                                    <td data-titulo="Estado"><span class="etiqueta azul">Prestado</span></td>
+                                    <td data-titulo="Condición">Bueno</td>
+                                    <td class="acciones">
+                                        <button class="btn-icono" data-abrir="ventanaEquipo" data-titulo="Editar equipo" aria-label="Editar PRY-001"><span class="icono chico i-editar"></span></button>
+                                    </td>
+                                </tr>
+                                <tr data-estado="disponible" data-valores='{"num_inventario": "PRY-002", "descripcion": "Proyector BenQ MS560", "id_categoria": "2", "marca": "BenQ", "modelo": "MS560", "estado": "Disponible", "condicion": "Bueno"}'>
+                                    <td data-titulo="Inventario" class="codigo">PRY-002</td>
+                                    <td data-titulo="Equipo"><span class="celda-principal">Proyector BenQ MS560</span><span class="celda-sub">BenQ · MS560</span></td>
+                                    <td data-titulo="Categoría">Proyector</td>
+                                    <td data-titulo="Estado"><span class="etiqueta verde">Disponible</span></td>
+                                    <td data-titulo="Condición">Bueno</td>
+                                    <td class="acciones">
+                                        <button class="btn-icono" data-abrir="ventanaEquipo" data-titulo="Editar equipo" aria-label="Editar PRY-002"><span class="icono chico i-editar"></span></button>
+                                        <button class="btn-icono peligro" data-confirmar="PRY-002 quedará con estado Baja. No se borra, para conservar su historial de préstamos." data-hecho="PRY-002 dado de baja" aria-label="Dar de baja PRY-002"><span class="icono chico i-basura"></span></button>
+                                    </td>
+                                </tr>
+                                <tr data-estado="baja" data-valores='{"num_inventario": "PRY-003", "descripcion": "Proyector Epson X41", "id_categoria": "2", "marca": "Epson", "modelo": "X41", "estado": "Baja", "condicion": "Dañado", "observaciones": "Lámpara fundida, ya no tiene reparación"}'>
+                                    <td data-titulo="Inventario" class="codigo">PRY-003</td>
+                                    <td data-titulo="Equipo"><span class="celda-principal">Proyector Epson X41</span><span class="celda-sub">Epson · X41</span></td>
+                                    <td data-titulo="Categoría">Proyector</td>
+                                    <td data-titulo="Estado"><span class="etiqueta gris">Baja</span></td>
+                                    <td data-titulo="Condición">Dañado</td>
+                                    <td class="acciones">
+                                        <button class="btn-icono" data-abrir="ventanaEquipo" data-titulo="Editar equipo" aria-label="Editar PRY-003"><span class="icono chico i-editar"></span></button>
+                                    </td>
+                                </tr>
+                                <tr data-estado="prestado" data-valores='{"num_inventario": "KIT-001", "descripcion": "Kit Arduino Uno R3", "id_categoria": "3", "marca": "Arduino", "modelo": "Uno R3", "estado": "Prestado", "condicion": "Bueno"}'>
+                                    <td data-titulo="Inventario" class="codigo">KIT-001</td>
+                                    <td data-titulo="Equipo"><span class="celda-principal">Kit Arduino Uno R3</span><span class="celda-sub">Arduino · Uno R3</span></td>
+                                    <td data-titulo="Categoría">Kit de electrónica</td>
+                                    <td data-titulo="Estado"><span class="etiqueta azul">Prestado</span></td>
+                                    <td data-titulo="Condición">Bueno</td>
+                                    <td class="acciones">
+                                        <button class="btn-icono" data-abrir="ventanaEquipo" data-titulo="Editar equipo" aria-label="Editar KIT-001"><span class="icono chico i-editar"></span></button>
+                                    </td>
+                                </tr>
+                                <tr data-estado="disponible" data-valores='{"num_inventario": "KIT-002", "descripcion": "Kit Raspberry Pi 5", "id_categoria": "3", "marca": "Raspberry Pi", "modelo": "Pi 5 8GB", "estado": "Disponible", "condicion": "Bueno"}'>
+                                    <td data-titulo="Inventario" class="codigo">KIT-002</td>
+                                    <td data-titulo="Equipo"><span class="celda-principal">Kit Raspberry Pi 5</span><span class="celda-sub">Raspberry Pi · Pi 5 8GB</span></td>
+                                    <td data-titulo="Categoría">Kit de electrónica</td>
+                                    <td data-titulo="Estado"><span class="etiqueta verde">Disponible</span></td>
+                                    <td data-titulo="Condición">Bueno</td>
+                                    <td class="acciones">
+                                        <button class="btn-icono" data-abrir="ventanaEquipo" data-titulo="Editar equipo" aria-label="Editar KIT-002"><span class="icono chico i-editar"></span></button>
+                                        <button class="btn-icono peligro" data-confirmar="KIT-002 quedará con estado Baja. No se borra, para conservar su historial de préstamos." data-hecho="KIT-002 dado de baja" aria-label="Dar de baja KIT-002"><span class="icono chico i-basura"></span></button>
+                                    </td>
+                                </tr>
+                                <tr data-estado="prestado" data-valores='{"num_inventario": "TAB-001", "descripcion": "iPad 10a generación", "id_categoria": "4", "marca": "Apple", "modelo": "iPad 10", "estado": "Prestado", "condicion": "Bueno"}'>
+                                    <td data-titulo="Inventario" class="codigo">TAB-001</td>
+                                    <td data-titulo="Equipo"><span class="celda-principal">iPad 10a generación</span><span class="celda-sub">Apple · iPad 10</span></td>
+                                    <td data-titulo="Categoría">Tableta</td>
+                                    <td data-titulo="Estado"><span class="etiqueta azul">Prestado</span></td>
+                                    <td data-titulo="Condición">Bueno</td>
+                                    <td class="acciones">
+                                        <button class="btn-icono" data-abrir="ventanaEquipo" data-titulo="Editar equipo" aria-label="Editar TAB-001"><span class="icono chico i-editar"></span></button>
+                                    </td>
+                                </tr>
+                                <tr data-estado="disponible" data-valores='{"num_inventario": "CAM-001", "descripcion": "Cámara Canon EOS Rebel T7", "id_categoria": "5", "marca": "Canon", "modelo": "EOS Rebel T7", "estado": "Disponible", "condicion": "Regular"}'>
+                                    <td data-titulo="Inventario" class="codigo">CAM-001</td>
+                                    <td data-titulo="Equipo"><span class="celda-principal">Cámara Canon EOS Rebel T7</span><span class="celda-sub">Canon · EOS Rebel T7</span></td>
+                                    <td data-titulo="Categoría">Cámara</td>
+                                    <td data-titulo="Estado"><span class="etiqueta verde">Disponible</span></td>
+                                    <td data-titulo="Condición">Regular</td>
+                                    <td class="acciones">
+                                        <button class="btn-icono" data-abrir="ventanaEquipo" data-titulo="Editar equipo" aria-label="Editar CAM-001"><span class="icono chico i-editar"></span></button>
+                                        <button class="btn-icono peligro" data-confirmar="CAM-001 quedará con estado Baja. No se borra, para conservar su historial de préstamos." data-hecho="CAM-001 dado de baja" aria-label="Dar de baja CAM-001"><span class="icono chico i-basura"></span></button>
+                                    </td>
+                                </tr>
+                                <tr class="sin-resultados oculta">
+                                    <td colspan="6">No hay equipos que coincidan con la búsqueda</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="pie-tabla">Mostrando <b data-conteo="tablaEquipos">12</b> equipos</p>
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+
+    <!-- ===== Ventana: nuevo / editar equipo ===== -->
+    <dialog class="ventana" id="ventanaEquipo" aria-labelledby="tituloEquipo">
+        <form action="" method="post" data-demo="Equipo guardado">
+            <div class="ventana-cabeza">
+                <div>
+                    <h2 id="tituloEquipo" data-titulo-ventana>Nuevo equipo</h2>
+                    <p>Los campos con <span class="obligatorio">*</span> son obligatorios</p>
+                </div>
+                <button type="button" class="btn-icono" data-cerrar aria-label="Cerrar"><span class="icono i-cerrar"></span></button>
+            </div>
+
+            <div class="ventana-cuerpo formulario">
+                <div class="campo">
+                    <label for="num_inventario">Número de inventario <span class="obligatorio">*</span></label>
+                    <input type="text" id="num_inventario" name="num_inventario" required maxlength="30"
+                           pattern="[A-Z]{3}-[0-9]{3}" placeholder="LAP-006"
+                           data-error="Usa tres letras mayúsculas, guion y tres números, por ejemplo LAP-006">
+                    <span class="error"></span>
+                </div>
+
+                <div class="campo">
+                    <label for="id_categoria">Categoría <span class="obligatorio">*</span></label>
+                    <select id="id_categoria" name="id_categoria" required data-error="Elige una categoría">
+                        <option value="">Selecciona</option>
+                        <option value="1">Laptop</option>
+                        <option value="2">Proyector</option>
+                        <option value="3">Kit de electrónica</option>
+                        <option value="4">Tableta</option>
+                        <option value="5">Cámara</option>
+                    </select>
+                    <span class="error"></span>
+                </div>
+
+                <div class="campo completo">
+                    <label for="descripcion">Descripción <span class="obligatorio">*</span></label>
+                    <input type="text" id="descripcion" name="descripcion" required maxlength="150"
+                           placeholder="Laptop Dell Latitude 5440" data-error="Escribe una descripción del equipo">
+                    <span class="error"></span>
+                </div>
+
+                <div class="campo">
+                    <label for="marca">Marca</label>
+                    <input type="text" id="marca" name="marca" maxlength="50">
+                </div>
+
+                <div class="campo">
+                    <label for="modelo">Modelo</label>
+                    <input type="text" id="modelo" name="modelo" maxlength="50">
+                </div>
+
+                <div class="campo">
+                    <label for="estado">Estado <span class="obligatorio">*</span></label>
+                    <select id="estado" name="estado" required>
+                        <option value="Disponible">Disponible</option>
+                        <option value="Prestado" disabled>Prestado (lo cambia el préstamo)</option>
+                        <option value="Mantenimiento">Mantenimiento</option>
+                        <option value="Baja">Baja</option>
+                    </select>
+                </div>
+
+                <div class="campo">
+                    <span class="etiqueta-campo">Condición <span class="obligatorio">*</span></span>
+                    <div class="opciones" role="radiogroup" aria-label="Condición del equipo">
+                        <label><input type="radio" name="condicion" value="Bueno" checked><span>Bueno</span></label>
+                        <label><input type="radio" name="condicion" value="Regular"><span>Regular</span></label>
+                        <label><input type="radio" name="condicion" value="Dañado"><span>Dañado</span></label>
+                    </div>
+                </div>
+
+                <div class="campo completo">
+                    <label for="obs_equipo">Observaciones</label>
+                    <textarea id="obs_equipo" name="observaciones" placeholder="Accesorios, detalles físicos, etc."></textarea>
+                </div>
+            </div>
+
+            <div class="ventana-pie">
+                <button type="button" class="btn btn-secundario" data-cerrar>Cancelar</button>
+                <button type="submit" class="btn btn-primario"><span class="icono i-check"></span>Guardar equipo</button>
+            </div>
+        </form>
+    </dialog>
+
+    <script src="js/app.js"></script>
+</body>
+</html>

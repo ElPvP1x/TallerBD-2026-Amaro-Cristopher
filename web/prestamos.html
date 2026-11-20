@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Préstamos · Préstamos de equipo</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%234338ca%27/%3E%3Crect x=%278%27 y=%279%27 width=%2716%27 height=%2710%27 rx=%271.5%27 fill=%27none%27 stroke=%27white%27 stroke-width=%272%27/%3E%3Cpath d=%27M6 23h20%27 stroke=%27white%27 stroke-width=%272%27 stroke-linecap=%27round%27/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="css/estilos.css">
+    <script>try { if (localStorage.getItem('tema') === 'oscuro') document.documentElement.dataset.tema = 'oscuro'; } catch (e) {}</script>
+</head>
+<body>
+    <div class="velo" id="velo"></div>
+
+    <div class="app">
+
+        <aside class="lateral">
+            <div class="marca">
+                <span class="marca-logo"><span class="icono i-equipo"></span></span>
+                <div>
+                    <p class="marca-titulo">Préstamos de equipo</p>
+                    <p class="marca-sub">Soporte y Servicios Tecnológicos</p>
+                </div>
+            </div>
+
+            <p class="menu-titulo">General</p>
+            <nav class="menu" aria-label="General">
+                <a href="index.html"><span class="icono i-inicio"></span>Inicio</a>
+                <a href="prestamos.html" class="activo"><span class="icono i-prestamo"></span>Préstamos<span class="contador" title="Préstamos vencidos">2</span></a>
+            </nav>
+
+            <p class="menu-titulo">Registros</p>
+            <nav class="menu" aria-label="Registros">
+                <a href="equipos.html"><span class="icono i-equipo"></span>Equipos</a>
+                <a href="solicitantes.html"><span class="icono i-personas"></span>Solicitantes</a>
+                <a href="catalogos.html"><span class="icono i-catalogo"></span>Catálogos</a>
+            </nav>
+
+            <p class="menu-titulo">Administración</p>
+            <nav class="menu" aria-label="Administración">
+                <a href="usuarios.html"><span class="icono i-escudo"></span>Usuarios</a>
+            </nav>
+
+            <div class="perfil">
+                <span class="avatar">LM</span>
+                <div class="perfil-datos">
+                    <p class="perfil-nombre">Laura Méndez</p>
+                    <p class="perfil-rol">Administrador</p>
+                </div>
+                <a href="login.html" class="btn-icono" title="Cerrar sesión" aria-label="Cerrar sesión"><span class="icono i-salir"></span></a>
+            </div>
+        </aside>
+
+        <div class="principal">
+            <header class="barra">
+                <button class="btn-icono btn-menu" id="btnMenu" aria-label="Abrir menú" aria-expanded="false"><span class="icono i-menu"></span></button>
+                <p class="ruta">General / <b>Préstamos</b></p>
+                <div class="barra-acciones">
+                    <button class="btn-icono tema" aria-label="Cambiar entre modo claro y oscuro"><span class="icono i-luna"></span><span class="icono i-sol"></span></button>
+                </div>
+            </header>
+
+            <main class="contenido">
+
+                <div class="encabezado aparecer">
+                    <div>
+                        <h1>Préstamos</h1>
+                        <p>Registra préstamos y devoluciones y consulta el historial</p>
+                    </div>
+                    <button class="btn btn-primario" data-abrir="ventanaPrestamo"><span class="icono i-mas"></span>Nuevo préstamo</button>
+                </div>
+
+                <section class="tarjeta aparecer">
+                    <div class="herramientas">
+                        <label class="buscador">
+                            <span class="icono i-buscar"></span>
+                            <input type="search" placeholder="Buscar por equipo, folio o solicitante" data-tabla="tablaPrestamos" aria-label="Buscar préstamos">
+                        </label>
+                        <div class="chips" data-tabla="tablaPrestamos">
+                            <button class="chip activo" data-filtro="todos" aria-pressed="true">Todos</button>
+                            <button class="chip" data-filtro="activo" aria-pressed="false">Activos</button>
+                            <button class="chip" data-filtro="vencido" aria-pressed="false">Vencidos</button>
+                            <button class="chip" data-filtro="devuelto" aria-pressed="false">Devueltos</button>
+                        </div>
+                    </div>
+
+                    <div class="tabla-caja">
+                        <!-- data-estado sirve para los filtros; data-valores llena la ventana de devolución -->
+                        <table class="tabla" id="tablaPrestamos">
+                            <thead>
+                                <tr>
+                                    <th>Folio</th>
+                                    <th>Equipo</th>
+                                    <th>Solicitante</th>
+                                    <th>Prestado</th>
+                                    <th>Devolución</th>
+                                    <th>Estado</th>
+                                    <th><span class="oculta">Acciones</span></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr data-estado="activo" data-valores='{"id_prestamo": "24", "equipo": "LAP-003 · Laptop HP ProBook 450 G9", "solicitante": "Roberto Castillo Mena"}'>
+                                    <td data-titulo="Folio" class="codigo">#24</td>
+                                    <td data-titulo="Equipo"><span class="celda-principal">Laptop HP ProBook 450 G9</span><span class="celda-sub codigo">LAP-003</span></td>
+                                    <td data-titulo="Solicitante">Roberto Castillo Mena<span class="celda-sub">Administración</span></td>
+                                    <td data-titulo="Prestado">18/11/2026<span class="celda-sub">08:40</span></td>
+                                    <td data-titulo="Devolución">25/11/2026<span class="celda-sub">Prevista</span></td>
+                                    <td data-titulo="Estado"><span class="etiqueta azul">Activo</span></td>
+                                    <td class="acciones"><button class="btn btn-secundario btn-chico" data-abrir="ventanaDevolucion"><span class="icono chico i-devolver"></span>Devolver</button></td>
+                                </tr>
+                                <tr data-estado="activo" data-valores='{"id_prestamo": "23", "equipo": "TAB-001 · iPad 10a generación", "solicitante": "Luis Ángel Ramírez Torres"}'>
+                                    <td data-titulo="Folio" class="codigo">#23</td>
+                                    <td data-titulo="Equipo"><span class="celda-principal">iPad 10a generación</span><span class="celda-sub codigo">TAB-001</span></td>
+                                    <td data-titulo="Solicitante">Luis Ángel Ramírez Torres<span class="celda-sub">Sistemas</span></td>
+                                    <td data-titulo="Prestado">17/11/2026<span class="celda-sub">12:05</span></td>
+                                    <td data-titulo="Devolución">21/11/2026<span class="celda-sub">Prevista</span></td>
+                                    <td data-titulo="Estado"><span class="etiqueta azul">Activo</span></td>
+                                    <td class="acciones"><button class="btn btn-secundario btn-chico" data-abrir="ventanaDevolucion"><span class="icono chico i-devolver"></span>Devolver</button></td>
+                                </tr>
+                                <tr data-estado="activo" data-valores='{"id_prestamo": "22", "equipo": "PRY-001 · Proyector Epson PowerLite E20", "solicitante": "Patricia Gómez Salas"}'>
+                                    <td data-titulo="Folio" class="codigo">#22</td>
+                                    <td data-titulo="Equipo"><span class="celda-principal">Proyector Epson PowerLite E20</span><span class="celda-sub codigo">PRY-001</span></td>
+                                    <td data-titulo="Solicitante">Patricia Gómez Salas<span class="celda-sub">Ciencias Básicas</span></td>
+                                    <td data-titulo="Prestado">18/11/2026<span class="celda-sub">09:15</span></td>
+                                    <td data-titulo="Devolución">18/11/2026<span class="celda-sub">Prevista</span></td>
+                                    <td data-titulo="Estado"><span class="etiqueta ambar">Vence hoy</span></td>
+                                    <td class="acciones"><button class="btn btn-secundario btn-chico" data-abrir="ventanaDevolucion"><span class="icono chico i-devolver"></span>Devolver</button></td>
+                                </tr>
+                                <tr data-estado="activo vencido" data-valores='{"id_prestamo": "21", "equipo": "KIT-001 · Kit Arduino Uno R3", "solicitante": "José Antonio Hernández Cruz"}'>
+                                    <td data-titulo="Folio" class="codigo">#21</td>
+                                    <td data-titulo="Equipo"><span class="celda-principal">Kit Arduino Uno R3</span><span class="celda-sub codigo">KIT-001</span></td>
+                                    <td data-titulo="Solicitante">José Antonio Hernández Cruz<span class="celda-sub">Ingeniería Industrial</span></td>
+                                    <td data-titulo="Prestado">13/11/2026<span class="celda-sub">10:30</span></td>
+                                    <td data-titulo="Devolución"><span class="texto-rojo">17/11/2026</span><span class="celda-sub">Prevista</span></td>
+                                    <td data-titulo="Estado"><span class="etiqueta rojo">Vencido</span></td>
+                                    <td class="acciones"><button class="btn btn-secundario btn-chico" data-abrir="ventanaDevolucion"><span class="icono chico i-devolver"></span>Devolver</button></td>
+                                </tr>
+                                <tr data-estado="activo vencido" data-valores='{"id_prestamo": "18", "equipo": "LAP-001 · Laptop Dell Latitude 5440", "solicitante": "María Fernanda López Ruiz"}'>
+                                    <td data-titulo="Folio" class="codigo">#18</td>
+                                    <td data-titulo="Equipo"><span class="celda-principal">Laptop Dell Latitude 5440</span><span class="celda-sub codigo">LAP-001</span></td>
+                                    <td data-titulo="Solicitante">María Fernanda López Ruiz<span class="celda-sub">Sistemas</span></td>
+                                    <td data-titulo="Prestado">11/11/2026<span class="celda-sub">11:20</span></td>
+                                    <td data-titulo="Devolución"><span class="texto-rojo">14/11/2026</span><span class="celda-sub">Prevista</span></td>
+                                    <td data-titulo="Estado"><span class="etiqueta rojo">Vencido</span></td>
+                                    <td class="acciones"><button class="btn btn-secundario btn-chico" data-abrir="ventanaDevolucion"><span class="icono chico i-devolver"></span>Devolver</button></td>
+                                </tr>
+                                <tr data-estado="devuelto">
+                                    <td data-titulo="Folio" class="codigo">#20</td>
+                                    <td data-titulo="Equipo"><span class="celda-principal">Laptop Lenovo ThinkPad E14</span><span class="celda-sub codigo">LAP-004</span></td>
+                                    <td data-titulo="Solicitante">Luis Ángel Ramírez Torres<span class="celda-sub">Sistemas</span></td>
+                                    <td data-titulo="Prestado">12/11/2026<span class="celda-sub">13:00</span></td>
+                                    <td data-titulo="Devolución">14/11/2026<span class="celda-sub">Llegó Dañado</span></td>
+                                    <td data-titulo="Estado"><span class="etiqueta gris">Devuelto</span></td>
+                                    <td class="acciones"></td>
+                                </tr>
+                                <tr data-estado="devuelto">
+                                    <td data-titulo="Folio" class="codigo">#19</td>
+                                    <td data-titulo="Equipo"><span class="celda-principal">Cámara Canon EOS Rebel T7</span><span class="celda-sub codigo">CAM-001</span></td>
+                                    <td data-titulo="Solicitante">Daniela Ortiz Vega<span class="celda-sub">Ingeniería Industrial</span></td>
+                                    <td data-titulo="Prestado">12/11/2026<span class="celda-sub">09:45</span></td>
+                                    <td data-titulo="Devolución">13/11/2026<span class="celda-sub">Llegó Regular</span></td>
+                                    <td data-titulo="Estado"><span class="etiqueta gris">Devuelto</span></td>
+                                    <td class="acciones"></td>
+                                </tr>
+                                <tr data-estado="devuelto">
+                                    <td data-titulo="Folio" class="codigo">#17</td>
+                                    <td data-titulo="Equipo"><span class="celda-principal">Proyector BenQ MS560</span><span class="celda-sub codigo">PRY-002</span></td>
+                                    <td data-titulo="Solicitante">Patricia Gómez Salas<span class="celda-sub">Ciencias Básicas</span></td>
+                                    <td data-titulo="Prestado">10/11/2026<span class="celda-sub">08:00</span></td>
+                                    <td data-titulo="Devolución">10/11/2026<span class="celda-sub">Llegó Bueno</span></td>
+                                    <td data-titulo="Estado"><span class="etiqueta gris">Devuelto</span></td>
+                                    <td class="acciones"></td>
+                                </tr>
+                                <tr class="sin-resultados oculta">
+                                    <td colspan="7">No hay préstamos que coincidan con la búsqueda</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="pie-tabla">Mostrando <b data-conteo="tablaPrestamos">8</b> préstamos</p>
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+
+    <!-- ===== Ventana: nuevo préstamo ===== -->
+    <dialog class="ventana" id="ventanaPrestamo" aria-labelledby="tituloPrestamo">
+        <form action="" method="post" data-demo="Préstamo registrado">
+            <div class="ventana-cabeza">
+                <div>
+                    <h2 id="tituloPrestamo">Nuevo préstamo</h2>
+                    <p>La fecha y el encargado que entrega se guardan solos</p>
+                </div>
+                <button type="button" class="btn-icono" data-cerrar aria-label="Cerrar"><span class="icono i-cerrar"></span></button>
+            </div>
+
+            <div class="ventana-cuerpo formulario">
+                <div class="campo completo">
+                    <label for="id_equipo">Equipo <span class="obligatorio">*</span></label>
+                    <!-- Solo aparecen los equipos con estado Disponible -->
+                    <select id="id_equipo" name="id_equipo" required data-error="Elige el equipo que se va a prestar">
+                        <option value="">Selecciona un equipo disponible</option>
+                        <optgroup label="Laptop">
+                            <option value="2">LAP-002 · Laptop Dell Latitude 5440</option>
+                            <option value="12">LAP-005 · Laptop HP ProBook 450 G9</option>
+                        </optgroup>
+                        <optgroup label="Proyector">
+                            <option value="6">PRY-002 · Proyector BenQ MS560</option>
+                        </optgroup>
+                        <optgroup label="Kit de electrónica">
+                            <option value="8">KIT-002 · Kit Raspberry Pi 5</option>
+                        </optgroup>
+                        <optgroup label="Cámara">
+                            <option value="10">CAM-001 · Cámara Canon EOS Rebel T7</option>
+                        </optgroup>
+                    </select>
+                    <span class="error"></span>
+                </div>
+
+                <div class="campo completo">
+                    <label for="id_solicitante">Solicitante <span class="obligatorio">*</span></label>
+                    <select id="id_solicitante" name="id_solicitante" required data-error="Elige quién pide el equipo">
+                        <option value="">Selecciona a la persona</option>
+                        <option value="1">20231045 · María Fernanda López Ruiz</option>
+                        <option value="2">20220871 · José Antonio Hernández Cruz</option>
+                        <option value="3">EMP-0142 · Patricia Gómez Salas</option>
+                        <option value="4">20241203 · Luis Ángel Ramírez Torres</option>
+                        <option value="5">EMP-0098 · Roberto Castillo Mena</option>
+                    </select>
+                    <span class="error"></span>
+                </div>
+
+                <div class="campo">
+                    <label for="fecha_devolucion_prevista">Devolución prevista <span class="obligatorio">*</span></label>
+                    <input type="date" id="fecha_devolucion_prevista" name="fecha_devolucion_prevista"
+                           required data-desde-hoy data-error="Elige una fecha de hoy en adelante">
+                    <span class="error"></span>
+                </div>
+
+                <div class="campo">
+                    <span class="etiqueta-campo">Entrega</span>
+                    <input type="text" value="Laura Méndez" readonly aria-label="Encargado que entrega">
+                </div>
+
+                <div class="campo completo">
+                    <label for="obs_prestamo">Observaciones</label>
+                    <textarea id="obs_prestamo" name="observaciones" maxlength="500" placeholder="Por ejemplo: se entrega con cargador y funda"></textarea>
+                </div>
+            </div>
+
+            <div class="ventana-pie">
+                <button type="button" class="btn btn-secundario" data-cerrar>Cancelar</button>
+                <button type="submit" class="btn btn-primario"><span class="icono i-check"></span>Registrar préstamo</button>
+            </div>
+        </form>
+    </dialog>
+
+
+    <!-- ===== Ventana: registrar devolución ===== -->
+    <dialog class="ventana" id="ventanaDevolucion" aria-labelledby="tituloDevolucion">
+        <form action="" method="post" data-demo="Devolución registrada">
+            <input type="hidden" name="id_prestamo">
+
+            <div class="ventana-cabeza">
+                <div>
+                    <h2 id="tituloDevolucion">Registrar devolución</h2>
+                    <p>Se guardan la fecha de hoy y quién recibe el equipo</p>
+                </div>
+                <button type="button" class="btn-icono" data-cerrar aria-label="Cerrar"><span class="icono i-cerrar"></span></button>
+            </div>
+
+            <div class="ventana-cuerpo formulario">
+                <div class="campo completo">
+                    <label for="dev_equipo">Equipo</label>
+                    <input type="text" id="dev_equipo" name="equipo" readonly>
+                </div>
+                <div class="campo completo">
+                    <label for="dev_solicitante">Lo devuelve</label>
+                    <input type="text" id="dev_solicitante" name="solicitante" readonly>
+                </div>
+
+                <div class="campo completo">
+                    <span class="etiqueta-campo">¿En qué condición llega? <span class="obligatorio">*</span></span>
+                    <div class="opciones" role="radiogroup" aria-label="Condición de devolución">
+                        <label><input type="radio" name="condicion_devolucion" value="Bueno" required data-error="Elige la condición del equipo"><span>Bueno</span></label>
+                        <label><input type="radio" name="condicion_devolucion" value="Regular"><span>Regular</span></label>
+                        <label><input type="radio" name="condicion_devolucion" value="Dañado"><span>Dañado</span></label>
+                    </div>
+                    <span class="error"></span>
+                </div>
+
+                <div class="campo completo">
+                    <label for="obs_devolucion">Observaciones</label>
+                    <textarea id="obs_devolucion" name="observaciones" maxlength="500" placeholder="Por ejemplo: la pantalla tiene un rayón"></textarea>
+                </div>
+            </div>
+
+            <div class="ventana-pie">
+                <button type="button" class="btn btn-secundario" data-cerrar>Cancelar</button>
+                <button type="submit" class="btn btn-primario"><span class="icono i-check"></span>Registrar devolución</button>
+            </div>
+        </form>
+    </dialog>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
