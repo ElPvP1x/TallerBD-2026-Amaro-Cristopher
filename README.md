@@ -72,12 +72,38 @@ Con JavaScript hice el buscador y los filtros de las tablas, las ventanas para a
 
 Algunas reglas de la base de datos también se ven en la interfaz, en el formulario de préstamo solo aparecen los equipos disponibles, los equipos se dan de baja en lugar de borrarse y en catálogos no se puede eliminar un departamento o categoría que ya tiene registros, igual que con el ON DELETE RESTRICT.
 
-Para verlo basta con abrir web/login.html en el navegador.
+Avance 3, el backend en PHP
+
+En esta parte conecté las páginas a MariaDB con PHP 8, así que las páginas pasaron de .html a .php y ahora todo lo que se ve y se guarda viene de la base de datos.
+
+La conexión está en web/includes/bd.php y usa PDO con consultas preparadas, donde los datos que escribe la persona viajan separados del SQL, y así nadie puede meter código en un campo para cambiar la consulta, que es lo que se conoce como inyección SQL.
+
+Cada módulo tiene sus operaciones, en equipos y solicitantes se puede agregar, consultar y editar, en catálogos se agregan y eliminan departamentos y categorías, en usuarios se crean, editan y desactivan encargados, y en préstamos se registran los préstamos y las devoluciones.
+
+Las consultas para mostrar la información usan JOIN, por ejemplo la lista de préstamos junta las tablas prestamo, equipo, solicitante, departamento y usuario para mostrar en una sola fila qué se prestó, a quién, de qué área y quién lo entregó.
+
+Registrar un préstamo y una devolución se hace con una transacción, porque además de guardar el préstamo hay que cambiar el estado del equipo, y si algo falla a la mitad se deshace todo con rollBack para que nunca quede un préstamo guardado con el equipo marcado como disponible.
+
+Dentro de esa transacción el equipo se lee con FOR UPDATE, que lo bloquea hasta terminar, y si aun así dos encargados intentan prestar el mismo equipo al mismo tiempo, el UNIQUE de equipo_activo rechaza el segundo y PHP muestra un mensaje en lugar del error de la base.
+
+Cuando un equipo se devuelve en condición Dañado pasa solo a Mantenimiento, para que nadie lo vuelva a prestar así, y un equipo prestado no se puede dar de baja ni cambiar de estado a mano.
+
+El inicio de sesión compara la contraseña con password_verify contra el hash guardado en la tabla usuario, y los usuarios con rol Consulta pueden ver todo pero no modificar nada, porque PHP revisa el rol antes de cada cambio y no solo esconde los botones.
+
+Cada formulario lleva un código secreto de la sesión, llamado token CSRF, para que otra página no pueda mandar formularios a nombre del usuario, y todo el texto que se imprime en la página pasa por htmlspecialchars para que nadie pueda meter código HTML o JavaScript en un nombre.
+
+Los datos de la conexión van en web/config/config.php, que no se sube a GitHub porque lleva la contraseña de la base, y en su lugar está config.ejemplo.php para copiarlo y llenarlo.
+
+Al script base_datos.sql le agregué datos de prueba, con las fechas calculadas a partir del día en que se ejecuta para que siempre haya préstamos activos, vencidos y devueltos.
+
+Los usuarios de prueba son lmendez y cruiz con rol Administrador y contraseña Admin2026, y atorres con rol Consulta y contraseña Consulta2026, además de jsilva que está desactivado para probar que no puede entrar.
+
+Para correrlo en XAMPP se copia la carpeta web dentro de htdocs, se copia config.ejemplo.php como config.php con los datos de la base, se importa sql/base_datos.sql y se abre localhost en el navegador.
 
 Cómo está organizado el repo
 
-En la carpeta sql van los scripts de la base de datos, en la carpeta web van las páginas del sistema con sus estilos y su JavaScript, y en la carpeta docs van el diagrama y la documentación.
+En la carpeta sql van los scripts de la base de datos, en la carpeta web van las páginas del sistema en PHP con sus estilos y su JavaScript, dentro de web/includes van la conexión, la sesión y la plantilla que comparten todas las páginas, y en la carpeta docs van el diagrama y la documentación.
 
 Lo que falta
 
-Todavía falta el backend en PHP y la entrega final, que va a llevar los datos de prueba, el procedimiento almacenado, la función, el trigger y el manual de instalación.
+Para la entrega final falta el procedimiento almacenado, la función, el trigger, el script de usuarios y privilegios de la base y el manual de instalación.

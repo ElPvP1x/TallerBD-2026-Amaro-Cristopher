@@ -172,3 +172,70 @@ CREATE TABLE prestamo (
 
 -- Indice para acelerar la consulta de prestamos vencidos
 CREATE INDEX idx_prestamo_fecha_prevista ON prestamo (fecha_devolucion_prevista);
+
+-- =============================================================
+-- Datos de prueba
+-- Las fechas de los prestamos se calculan a partir de hoy para que
+-- siempre haya prestamos activos, vencidos y devueltos al probar.
+-- =============================================================
+
+INSERT INTO departamento (nombre) VALUES
+    ('Sistemas'),
+    ('Ingeniería Industrial'),
+    ('Ciencias Básicas'),
+    ('Administración'),
+    ('Dirección Académica');
+
+INSERT INTO categoria (nombre, descripcion) VALUES
+    ('Laptop', 'Computadoras portátiles'),
+    ('Proyector', 'Proyectores para aulas y eventos'),
+    ('Kit de electrónica', 'Arduino, Raspberry Pi y componentes'),
+    ('Tableta', 'iPad y tabletas Android'),
+    ('Cámara', 'Cámaras fotográficas y de video');
+
+-- Usuarios de prueba (las contraseñas se guardan con password_hash de PHP)
+--   lmendez y cruiz  -> rol Administrador, contraseña Admin2026
+--   atorres y jsilva -> rol Consulta,      contraseña Consulta2026 (jsilva está inactivo)
+INSERT INTO usuario (nombre_completo, username, password_hash, rol, activo) VALUES
+    ('Laura Méndez Ortega', 'lmendez', '$2y$10$BYAI9RCJ2xh.osD0eG.steMa4UbioUPg6HTGEvVWumqNI5EOK9PqW', 'Administrador', 1),
+    ('Carlos Ruiz Delgado', 'cruiz',   '$2y$10$BYAI9RCJ2xh.osD0eG.steMa4UbioUPg6HTGEvVWumqNI5EOK9PqW', 'Administrador', 1),
+    ('Ana Torres Vázquez',  'atorres', '$2y$10$unvFIlNRKDErunAK5X/CyO..7QYMode5ywhpkjpXwyTtBVccmgZ3W', 'Consulta', 1),
+    ('Jorge Silva Nava',    'jsilva',  '$2y$10$unvFIlNRKDErunAK5X/CyO..7QYMode5ywhpkjpXwyTtBVccmgZ3W', 'Consulta', 0);
+
+INSERT INTO solicitante (numero_institucional, nombre, apellidos, id_departamento, correo, activo) VALUES
+    ('20231045', 'María Fernanda', 'López Ruiz',     1, 'mflopez@institucion.edu.mx', 1),
+    ('20220871', 'José Antonio',   'Hernández Cruz', 2, 'jahernandez@institucion.edu.mx', 1),
+    ('EMP-0142', 'Patricia',       'Gómez Salas',    3, 'pgomez@institucion.edu.mx', 1),
+    ('20241203', 'Luis Ángel',     'Ramírez Torres', 1, 'laramirez@institucion.edu.mx', 1),
+    ('EMP-0098', 'Roberto',        'Castillo Mena',  4, 'rcastillo@institucion.edu.mx', 1),
+    ('20230512', 'Daniela',        'Ortiz Vega',     2, 'dortiz@institucion.edu.mx', 0);
+
+-- El estado de cada equipo coincide con sus prestamos de abajo
+INSERT INTO equipo (num_inventario, descripcion, id_categoria, marca, modelo, estado, condicion, observaciones) VALUES
+    ('LAP-001', 'Laptop Dell Latitude 5440',     1, 'Dell',         'Latitude 5440',  'Prestado',      'Bueno',   NULL),
+    ('LAP-002', 'Laptop Dell Latitude 5440',     1, 'Dell',         'Latitude 5440',  'Disponible',    'Bueno',   NULL),
+    ('LAP-003', 'Laptop HP ProBook 450 G9',      1, 'HP',           'ProBook 450 G9', 'Prestado',      'Regular', NULL),
+    ('LAP-004', 'Laptop Lenovo ThinkPad E14',    1, 'Lenovo',       'ThinkPad E14',   'Mantenimiento', 'Dañado',  'Bisagra rota, en revisión'),
+    ('PRY-001', 'Proyector Epson PowerLite E20', 2, 'Epson',        'PowerLite E20',  'Prestado',      'Bueno',   NULL),
+    ('PRY-002', 'Proyector BenQ MS560',          2, 'BenQ',         'MS560',          'Disponible',    'Bueno',   NULL),
+    ('KIT-001', 'Kit Arduino Uno R3',            3, 'Arduino',      'Uno R3',         'Prestado',      'Bueno',   NULL),
+    ('KIT-002', 'Kit Raspberry Pi 5',            3, 'Raspberry Pi', 'Pi 5 8GB',       'Disponible',    'Bueno',   NULL),
+    ('TAB-001', 'iPad 10a generación',           4, 'Apple',        'iPad 10',        'Prestado',      'Bueno',   NULL),
+    ('CAM-001', 'Cámara Canon EOS Rebel T7',     5, 'Canon',        'EOS Rebel T7',   'Disponible',    'Regular', NULL),
+    ('PRY-003', 'Proyector Epson X41',           2, 'Epson',        'X41',            'Baja',          'Dañado',  'Lámpara fundida, ya no tiene reparación'),
+    ('LAP-005', 'Laptop HP ProBook 450 G9',      1, 'HP',           'ProBook 450 G9', 'Disponible',    'Bueno',   NULL);
+
+-- Prestamos ya devueltos
+INSERT INTO prestamo (id_equipo, id_solicitante, id_usuario_entrega, fecha_prestamo, fecha_devolucion_prevista,
+                      fecha_devolucion_real, id_usuario_recibe, condicion_devolucion, observaciones) VALUES
+    (6,  3, 1, NOW() - INTERVAL 17 DAY, CURDATE() - INTERVAL 17 DAY, NOW() - INTERVAL 17 DAY + INTERVAL 5 HOUR, 1, 'Bueno',   NULL),
+    (10, 6, 2, NOW() - INTERVAL 15 DAY, CURDATE() - INTERVAL 14 DAY, NOW() - INTERVAL 14 DAY, 1, 'Regular', 'Tapa del lente rayada'),
+    (4,  4, 1, NOW() - INTERVAL 15 DAY, CURDATE() - INTERVAL 13 DAY, NOW() - INTERVAL 13 DAY, 1, 'Dañado',  'Llegó con la bisagra rota');
+
+-- Prestamos activos: dos vencidos, uno que vence hoy y dos a tiempo
+INSERT INTO prestamo (id_equipo, id_solicitante, id_usuario_entrega, fecha_prestamo, fecha_devolucion_prevista, observaciones) VALUES
+    (1, 1, 1, NOW() - INTERVAL 7 DAY,  CURDATE() - INTERVAL 4 DAY, 'Se entrega con cargador'),
+    (7, 2, 2, NOW() - INTERVAL 5 DAY,  CURDATE() - INTERVAL 1 DAY, NULL),
+    (5, 3, 2, NOW() - INTERVAL 1 HOUR, CURDATE(),                  'Para el evento del auditorio'),
+    (9, 4, 1, NOW() - INTERVAL 1 DAY,  CURDATE() + INTERVAL 3 DAY, NULL),
+    (3, 5, 1, NOW() - INTERVAL 2 HOUR, CURDATE() + INTERVAL 7 DAY, NULL);
