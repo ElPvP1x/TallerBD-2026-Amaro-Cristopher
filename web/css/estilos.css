@@ -677,6 +677,20 @@ input[readonly] { color: var(--texto-2); background: var(--superficie-2); }
     animation: entrar .35s var(--curva);
 }
 .aviso .icono { color: #34d399; }
+.aviso.error { background: #881337; border-color: #9f1239; }
+.aviso.error .icono { color: #fecdd3; }
+
+/* Mensaje de error dentro de la página (login) */
+.alerta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    font-size: 14px;
+    color: var(--rojo);
+    background: var(--rojo-suave);
+}
 .aviso.saliendo { opacity: 0; transform: translateY(8px); transition: all .3s; }
 
 

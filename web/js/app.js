@@ -48,9 +48,10 @@ document.addEventListener('keydown', (e) => {
 
 
 /* ---------- 3. Avisos flotantes ----------
-   aviso('Préstamo registrado') muestra un mensaje abajo a la derecha por 3 segundos */
+   aviso('Préstamo registrado') muestra un mensaje abajo a la derecha por unos segundos
+   aviso('No se pudo guardar', 'error') lo muestra como error */
 
-function aviso(texto) {
+function aviso(texto, tipo) {
     let caja = document.querySelector('.avisos');
     if (!caja) {
         caja = document.createElement('div');
@@ -59,15 +60,22 @@ function aviso(texto) {
         document.body.appendChild(caja);
     }
     const elemento = document.createElement('div');
-    elemento.className = 'aviso';
-    elemento.innerHTML = '<span class="icono i-check"></span>';
+    const esError = tipo === 'error';
+    elemento.className = esError ? 'aviso error' : 'aviso';
+    elemento.innerHTML = esError ? '<span class="icono i-alerta"></span>' : '<span class="icono i-check"></span>';
     elemento.append(texto);
     caja.appendChild(elemento);
 
     setTimeout(() => {
         elemento.classList.add('saliendo');
         setTimeout(() => elemento.remove(), 300);
-    }, 3000);
+    }, esError ? 6000 : 3500);
+}
+
+// PHP deja el resultado de la última acción en un elemento data-aviso y aquí se muestra
+const avisoServidor = document.querySelector('[data-aviso]');
+if (avisoServidor) {
+    aviso(avisoServidor.dataset.aviso, avisoServidor.dataset.avisoTipo);
 }
 
 
@@ -164,6 +172,12 @@ document.querySelectorAll('.chips[data-tabla]').forEach((grupo) => {
    Si el botón está en una fila con data-valores, el formulario se llena con esos datos (editar)
    Si no, el formulario se limpia (nuevo) */
 
+// form.reset() no regresa los campos ocultos a su valor original (por ejemplo accion="crear"),
+// así que se guarda su valor inicial al cargar la página
+document.querySelectorAll('dialog input[type=hidden]').forEach((campo) => {
+    campo.dataset.inicial = campo.value;
+});
+
 document.addEventListener('click', (e) => {
     const boton = e.target.closest('[data-abrir]');
     if (!boton) return;
@@ -177,7 +191,10 @@ document.addEventListener('click', (e) => {
 
     if (formulario) {
         formulario.reset();
+        formulario.querySelectorAll('input[type=hidden]').forEach((c) => { c.value = c.dataset.inicial || ''; });
         formulario.querySelectorAll('.campo.invalido').forEach((c) => c.classList.remove('invalido'));
+        const enviar = formulario.querySelector('[type=submit]');
+        if (enviar) enviar.disabled = false;
     }
 
     if (titulo) {
@@ -214,7 +231,7 @@ document.querySelectorAll('dialog').forEach((ventana) => {
 
 /* ---------- 7. Confirmar antes de borrar o dar de baja ----------
    Un botón con data-confirmar="pregunta" muestra una ventana de confirmación
-   y data-hecho="mensaje" es el aviso que sale al aceptar */
+   y si se acepta, se envía el formulario donde está el botón */
 
 let ventanaConfirmar = null;
 
@@ -240,12 +257,13 @@ function crearVentanaConfirmar() {
 document.addEventListener('click', (e) => {
     const boton = e.target.closest('[data-confirmar]');
     if (!boton) return;
+    e.preventDefault();   // no se envía hasta que la persona confirme
 
     if (!ventanaConfirmar) crearVentanaConfirmar();
     ventanaConfirmar.querySelector('.pregunta').textContent = boton.dataset.confirmar;
     ventanaConfirmar.querySelector('.aceptar').onclick = () => {
         ventanaConfirmar.close();
-        aviso(boton.dataset.hecho || 'Listo');
+        if (boton.form) boton.form.submit();
     };
     ventanaConfirmar.showModal();
 });
@@ -295,7 +313,9 @@ function revisarCampo(campo) {
     return valido;
 }
 
-document.querySelectorAll('form[data-demo]').forEach((formulario) => {
+// Los formularios con data-validar se revisan antes de mandarse al servidor
+// (PHP vuelve a validar todo, esto solo es para avisar rápido a la persona)
+document.querySelectorAll('form[data-validar]').forEach((formulario) => {
     // Quita el globo de error del navegador para usar el mensaje propio
     formulario.noValidate = true;
 
@@ -307,10 +327,6 @@ document.querySelectorAll('form[data-demo]').forEach((formulario) => {
     });
 
     formulario.addEventListener('submit', (e) => {
-        // Por ahora no hay backend: no se envía, solo se valida
-        // En el avance de PHP se quita data-demo y el formulario se manda al servidor
-        e.preventDefault();
-
         let primeroMal = null;
         Array.from(formulario.elements).forEach((campo) => {
             if (!campo.willValidate) return;
@@ -318,18 +334,13 @@ document.querySelectorAll('form[data-demo]').forEach((formulario) => {
         });
 
         if (primeroMal) {
+            e.preventDefault();   // hay errores: no se manda
             primeroMal.focus();
             return;
         }
 
-        if (formulario.dataset.ir) {
-            window.location.href = formulario.dataset.ir;
-            return;
-        }
-
-        const ventana = formulario.closest('dialog');
-        if (ventana) ventana.close();
-        aviso(formulario.dataset.demo || 'Guardado');
-        formulario.reset();
+        // Todo bien: se manda a PHP. Se desactiva el botón para no registrar dos veces
+        const enviar = formulario.querySelector('[type=submit]');
+        if (enviar) setTimeout(() => { enviar.disabled = true; }, 0);
     });
 });

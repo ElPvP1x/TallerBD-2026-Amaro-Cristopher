@@ -1,3 +1,45 @@
+<?php
+require_once __DIR__ . '/includes/sesion.php';
+
+// Si ya inició sesión, no tiene caso volver a mostrar el login
+if (usuario_actual()) {
+    redirigir('index.php');
+}
+
+$error = null;
+$username = '';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    verificar_csrf();
+
+    $username = trim($_POST['username'] ?? '');
+    $password = $_POST['password'] ?? '';
+
+    // Consulta preparada: el ? se reemplaza por el usuario sin que pueda alterar el SQL
+    $usuario = consulta(
+        'SELECT id_usuario, nombre_completo, username, password_hash, rol, activo
+         FROM usuario WHERE username = ?',
+        [$username]
+    )->fetch();
+
+    // password_verify compara la contraseña escrita con el hash guardado
+    if (!$usuario || !password_verify($password, $usuario['password_hash'])) {
+        $error = 'Usuario o contraseña incorrectos';
+    } elseif (!$usuario['activo']) {
+        $error = 'Tu usuario está desactivado, habla con un administrador';
+    } else {
+        // Nuevo id de sesión al entrar, para que nadie pueda reutilizar uno anterior
+        session_regenerate_id(true);
+        $_SESSION['usuario'] = [
+            'id'       => (int) $usuario['id_usuario'],
+            'nombre'   => $usuario['nombre_completo'],
+            'username' => $usuario['username'],
+            'rol'      => $usuario['rol'],
+        ];
+        redirigir('index.php');
+    }
+}
+?>
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -40,14 +82,19 @@
                 <h2>Iniciar sesión</h2>
                 <p>Entra con tu usuario de encargado</p>
 
-                <!-- data-ir: a dónde lleva el formulario cuando todo está bien (solo mientras no hay PHP) -->
-                <form action="" method="post" data-demo data-ir="index.html">
+                <form action="login.php" method="post" data-validar>
+                    <?= campo_csrf() ?>
+
+                    <?php if ($error): ?>
+                        <div class="alerta" role="alert"><span class="icono i-alerta"></span><?= h($error) ?></div>
+                    <?php endif; ?>
+
                     <div class="campo">
                         <label for="username">Usuario</label>
                         <div class="con-icono">
                             <span class="icono i-usuario"></span>
-                            <input type="text" id="username" name="username" autocomplete="username"
-                                   required maxlength="40" data-error="Escribe tu usuario">
+                            <input type="text" id="username" name="username" autocomplete="username" value="<?= h($username) ?>"
+                                   required maxlength="40" data-error="Escribe tu usuario" <?= $username === '' ? 'autofocus' : '' ?>>
                         </div>
                         <span class="error"></span>
                     </div>
@@ -57,7 +104,7 @@
                         <div class="con-icono">
                             <span class="icono i-candado"></span>
                             <input type="password" id="password" name="password" autocomplete="current-password"
-                                   required minlength="8" data-error="La contraseña tiene al menos 8 caracteres">
+                                   required data-error="Escribe tu contraseña" <?= $username !== '' ? 'autofocus' : '' ?>>
                         </div>
                         <span class="error"></span>
                     </div>
