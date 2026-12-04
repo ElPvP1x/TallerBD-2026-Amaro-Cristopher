@@ -37,3 +37,14 @@ function codigo_error(PDOException $e): int
 {
     return (int) ($e->errorInfo[1] ?? 0);
 }
+
+// Mensaje para mostrar al usuario cuando falla la base de datos.
+// Los errores que lanzan a propósito los procedimientos y triggers (SQLSTATE 45000)
+// ya traen un texto pensado para el usuario; cualquier otro error se oculta.
+function mensaje_bd(PDOException $e, string $generico): string
+{
+    if (($e->errorInfo[0] ?? '') === '45000' && !empty($e->errorInfo[2])) {
+        return (string) $e->errorInfo[2];
+    }
+    return $generico;
+}

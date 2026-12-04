@@ -1,0 +1,54 @@
+/* Sistema de préstamos de equipo - hojas de estilo
+   Cada archivo de css/ es una parte del diseño; el orden en que se cargan
+   está en includes/recursos.php (el responsivo siempre va al final) */
+
+/* ---------- 1. Variables de color y medidas ---------- */
+
+:root {
+    --primario: #4338ca;
+    --primario-oscuro: #3730a3;
+    --primario-suave: #eef2ff;
+
+    --fondo: #f6f7fb;
+    --superficie: #ffffff;
+    --superficie-2: #f8fafc;
+    --texto: #0f172a;
+    --texto-2: #64748b;
+    --borde: #e2e8f0;
+
+    --verde: #047857;      --verde-suave: #ecfdf5;
+    --azul: #1d4ed8;       --azul-suave: #eff6ff;
+    --ambar: #b45309;      --ambar-suave: #fffbeb;
+    --rojo: #be123c;       --rojo-suave: #fff1f2;
+    --gris: #475569;       --gris-suave: #f1f5f9;
+
+    --radio: 14px;
+    --sombra: 0 1px 2px rgba(15, 23, 42, .06), 0 4px 16px rgba(15, 23, 42, .05);
+    --sombra-alta: 0 20px 50px rgba(15, 23, 42, .25);
+    --curva: cubic-bezier(.22, 1, .36, 1);
+    --ancho-menu: 252px;
+}
+
+/* Modo oscuro: solo se cambian las variables, el resto del CSS no se toca */
+:root[data-tema="oscuro"] {
+    --primario: #818cf8;
+    --primario-oscuro: #a5b4fc;
+    --primario-suave: rgba(129, 140, 248, .14);
+
+    --fondo: #0b1120;
+    --superficie: #111a2e;
+    --superficie-2: #0f172a;
+    --texto: #e2e8f0;
+    --texto-2: #94a3b8;
+    --borde: #1e293b;
+
+    --verde: #34d399;   --verde-suave: rgba(52, 211, 153, .12);
+    --azul: #60a5fa;    --azul-suave: rgba(96, 165, 250, .12);
+    --ambar: #fbbf24;   --ambar-suave: rgba(251, 191, 36, .12);
+    --rojo: #fb7185;    --rojo-suave: rgba(251, 113, 133, .12);
+    --gris: #cbd5e1;    --gris-suave: rgba(148, 163, 184, .12);
+
+    --sombra: 0 1px 2px rgba(0, 0, 0, .3);
+    --sombra-alta: 0 20px 50px rgba(0, 0, 0, .6);
+    color-scheme: dark;
+}

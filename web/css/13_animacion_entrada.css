@@ -1,0 +1,4 @@
+/* ---------- 13. Animación de entrada al cargar ---------- */
+
+.aparecer { opacity: 0; transform: translateY(18px); transition: opacity .7s var(--curva), transform .7s var(--curva); }
+.aparecer.visible { opacity: 1; transform: none; }

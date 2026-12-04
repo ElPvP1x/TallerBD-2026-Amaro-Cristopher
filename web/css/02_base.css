@@ -1,0 +1,20 @@
+/* ---------- 2. Base ---------- */
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+    background: var(--fondo);
+    color: var(--texto);
+    -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 { margin: 0; line-height: 1.25; }
+p { margin: 0; }
+a { color: var(--primario); }
+
+/* Contorno visible al navegar con el teclado */
+:focus-visible { outline: 2px solid var(--primario); outline-offset: 2px; }

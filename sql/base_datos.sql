@@ -1,12 +1,39 @@
+-- ARCHIVO GENERADO por sql/construir.php: NO editar a mano.
+-- Para cambiar algo, edite el archivo de su carpeta (01_tablas, 03_procedimientos...) y ejecute: php construir.php
 
+-- ====== 00_base/00_cabecera.sql ======
 -- Sistema de Control de Préstamos de Equipo Tecnológico
--- Script de estructura de la base de datos (DDL) - MariaDB
--- tablas, claves primarias, claves foráneas y relaciones
-
-
+-- Script de la base de datos - MariaDB
+-- Contiene: tablas (DDL), datos de prueba, función, procedimientos,
+-- triggers y ejemplos de transacciones
+--
+-- ESTE SCRIPT ESTÁ DIVIDIDO EN UN ARCHIVO POR OBJETO. Las carpetas van
+-- numeradas en el orden en que se ejecutan:
+--   00_base            Borrar las tablas anteriores (para empezar de cero)
+--   01_tablas          Una tabla por archivo, con sus datos de prueba debajo
+--   02_funciones       Una función por archivo
+--   03_procedimientos  Un procedimiento almacenado por archivo
+--   04_triggers        Los triggers de cada tabla en el archivo de esa tabla
+--   05_pruebas         Ejemplos de uso y de transacciones (no se importan)
+-- Las fechas de los préstamos de prueba se calculan a partir de hoy para que
+-- siempre haya préstamos activos, vencidos y devueltos al probar.
+-- Las funciones, procedimientos y triggers se crean DESPUÉS de las tablas con
+-- sus datos de prueba porque el trigger de inserción revisa el estado de los equipos, y
+-- los datos de prueba ya traen equipos marcados como Prestado.
+-- Requiere que el usuario tenga los privilegios CREATE ROUTINE, TRIGGER y
+-- EXECUTE sobre la base.
+--
+-- Cada archivo de 02, 03 y 04 empieza con DROP ... IF EXISTS: si hay que
+-- cambiar UN procedimiento o trigger, se edita su archivo y se ejecuta solo
+-- ese archivo, sin tocar los datos.
+--
+-- Para importar todo de una vez se usa base_datos.sql, que se genera con:
+--     php construir.php
+--
 -- El script se ejecuta dentro de la base de datos que ya este seleccionada
 -- (por ejemplo la base asignada en el servidor), por eso no crea la base.
 
+-- ====== 00_base/00_inicio.sql ======
 SET NAMES utf8mb4;
 
 -- Borrar las tablas si ya existen, de la que depende de otras a la que no
@@ -18,9 +45,7 @@ DROP TABLE IF EXISTS usuario;
 DROP TABLE IF EXISTS categoria;
 DROP TABLE IF EXISTS departamento;
 
-
--- Tabla: departamento
-
+-- ====== 01_tablas/01_departamento.sql ======
 CREATE TABLE departamento (
     id_departamento INT AUTO_INCREMENT,
     nombre          VARCHAR(100) NOT NULL,
@@ -29,8 +54,15 @@ CREATE TABLE departamento (
     CONSTRAINT uq_departamento_nombre UNIQUE (nombre)
 ) ENGINE=InnoDB;
 
--- Tabla: categoria
+-- Datos de prueba de esta tabla
+INSERT INTO departamento (nombre) VALUES
+    ('Sistemas'),
+    ('Ingeniería Industrial'),
+    ('Ciencias Básicas'),
+    ('Administración'),
+    ('Dirección Académica');
 
+-- ====== 01_tablas/02_categoria.sql ======
 CREATE TABLE categoria (
     id_categoria INT AUTO_INCREMENT,
     nombre       VARCHAR(60)  NOT NULL,
@@ -40,9 +72,15 @@ CREATE TABLE categoria (
     CONSTRAINT uq_categoria_nombre UNIQUE (nombre)
 ) ENGINE=InnoDB;
 
+-- Datos de prueba de esta tabla
+INSERT INTO categoria (nombre, descripcion) VALUES
+    ('Laptop', 'Computadoras portátiles'),
+    ('Proyector', 'Proyectores para aulas y eventos'),
+    ('Kit de electrónica', 'Arduino, Raspberry Pi y componentes'),
+    ('Tableta', 'iPad y tabletas Android'),
+    ('Cámara', 'Cámaras fotográficas y de video');
 
--- Tabla: usuario
-
+-- ====== 01_tablas/03_usuario.sql ======
 CREATE TABLE usuario (
     id_usuario      INT AUTO_INCREMENT,
     nombre_completo VARCHAR(120) NOT NULL,
@@ -57,9 +95,17 @@ CREATE TABLE usuario (
     CONSTRAINT chk_usuario_activo CHECK (activo IN (0, 1))
 ) ENGINE=InnoDB;
 
--- Tabla: solicitante
--- Relación: departamento 1 --- N solicitante
+-- Datos de prueba de esta tabla
+-- Usuarios de prueba (las contraseñas se guardan con password_hash de PHP)
+--   lmendez y cruiz  -> rol Administrador, contraseña Admin2026
+--   atorres y jsilva -> rol Consulta,      contraseña Consulta2026 (jsilva está inactivo)
+INSERT INTO usuario (nombre_completo, username, password_hash, rol, activo) VALUES
+    ('Laura Méndez Ortega', 'lmendez', '$2y$10$BYAI9RCJ2xh.osD0eG.steMa4UbioUPg6HTGEvVWumqNI5EOK9PqW', 'Administrador', 1),
+    ('Carlos Ruiz Delgado', 'cruiz',   '$2y$10$BYAI9RCJ2xh.osD0eG.steMa4UbioUPg6HTGEvVWumqNI5EOK9PqW', 'Administrador', 1),
+    ('Ana Torres Vázquez',  'atorres', '$2y$10$unvFIlNRKDErunAK5X/CyO..7QYMode5ywhpkjpXwyTtBVccmgZ3W', 'Consulta', 1),
+    ('Jorge Silva Nava',    'jsilva',  '$2y$10$unvFIlNRKDErunAK5X/CyO..7QYMode5ywhpkjpXwyTtBVccmgZ3W', 'Consulta', 0);
 
+-- ====== 01_tablas/04_solicitante.sql ======
 CREATE TABLE solicitante (
     id_solicitante       INT AUTO_INCREMENT,
     numero_institucional VARCHAR(20)  NOT NULL,
@@ -78,6 +124,16 @@ CREATE TABLE solicitante (
     CONSTRAINT chk_solicitante_activo CHECK (activo IN (0, 1))
 ) ENGINE=InnoDB;
 
+-- Datos de prueba de esta tabla
+INSERT INTO solicitante (numero_institucional, nombre, apellidos, id_departamento, correo, activo) VALUES
+    ('20231045', 'María Fernanda', 'López Ruiz',     1, 'mflopez@institucion.edu.mx', 1),
+    ('20220871', 'José Antonio',   'Hernández Cruz', 2, 'jahernandez@institucion.edu.mx', 1),
+    ('EMP-0142', 'Patricia',       'Gómez Salas',    3, 'pgomez@institucion.edu.mx', 1),
+    ('20241203', 'Luis Ángel',     'Ramírez Torres', 1, 'laramirez@institucion.edu.mx', 1),
+    ('EMP-0098', 'Roberto',        'Castillo Mena',  4, 'rcastillo@institucion.edu.mx', 1),
+    ('20230512', 'Daniela',        'Ortiz Vega',     2, 'dortiz@institucion.edu.mx', 0);
+
+-- ====== 01_tablas/05_equipo.sql ======
 -- Tabla: equipo
 -- Cada equipo físico bajo resguardo, identificado de forma individual por su número de inventario.
 -- estado: situación del equipo 
@@ -106,13 +162,23 @@ CREATE TABLE equipo (
         ON DELETE RESTRICT
 ) ENGINE=InnoDB;
 
--- Tabla: prestamo
--- Relaciones:
---   equipo      1 --- N prestamo
---   solicitante 1 --- N prestamo
---   usuario     1 --- N prestamo 
---   usuario     1 --- N prestamo 
+-- Datos de prueba de esta tabla
+-- El estado de cada equipo coincide con sus prestamos de abajo
+INSERT INTO equipo (num_inventario, descripcion, id_categoria, marca, modelo, estado, condicion, observaciones) VALUES
+    ('LAP-001', 'Laptop Dell Latitude 5440',     1, 'Dell',         'Latitude 5440',  'Prestado',      'Bueno',   NULL),
+    ('LAP-002', 'Laptop Dell Latitude 5440',     1, 'Dell',         'Latitude 5440',  'Disponible',    'Bueno',   NULL),
+    ('LAP-003', 'Laptop HP ProBook 450 G9',      1, 'HP',           'ProBook 450 G9', 'Prestado',      'Regular', NULL),
+    ('LAP-004', 'Laptop Lenovo ThinkPad E14',    1, 'Lenovo',       'ThinkPad E14',   'Mantenimiento', 'Dañado',  'Bisagra rota, en revisión'),
+    ('PRY-001', 'Proyector Epson PowerLite E20', 2, 'Epson',        'PowerLite E20',  'Prestado',      'Bueno',   NULL),
+    ('PRY-002', 'Proyector BenQ MS560',          2, 'BenQ',         'MS560',          'Disponible',    'Bueno',   NULL),
+    ('KIT-001', 'Kit Arduino Uno R3',            3, 'Arduino',      'Uno R3',         'Prestado',      'Bueno',   NULL),
+    ('KIT-002', 'Kit Raspberry Pi 5',            3, 'Raspberry Pi', 'Pi 5 8GB',       'Disponible',    'Bueno',   NULL),
+    ('TAB-001', 'iPad 10a generación',           4, 'Apple',        'iPad 10',        'Prestado',      'Bueno',   NULL),
+    ('CAM-001', 'Cámara Canon EOS Rebel T7',     5, 'Canon',        'EOS Rebel T7',   'Disponible',    'Regular', NULL),
+    ('PRY-003', 'Proyector Epson X41',           2, 'Epson',        'X41',            'Baja',          'Dañado',  'Lámpara fundida, ya no tiene reparación'),
+    ('LAP-005', 'Laptop HP ProBook 450 G9',      1, 'HP',           'ProBook 450 G9', 'Disponible',    'Bueno',   NULL);
 
+-- ====== 01_tablas/06_prestamo.sql ======
 CREATE TABLE prestamo (
     id_prestamo               INT AUTO_INCREMENT,
     id_equipo                 INT      NOT NULL,
@@ -173,58 +239,7 @@ CREATE TABLE prestamo (
 -- Indice para acelerar la consulta de prestamos vencidos
 CREATE INDEX idx_prestamo_fecha_prevista ON prestamo (fecha_devolucion_prevista);
 
--- =============================================================
--- Datos de prueba
--- Las fechas de los prestamos se calculan a partir de hoy para que
--- siempre haya prestamos activos, vencidos y devueltos al probar.
--- =============================================================
-
-INSERT INTO departamento (nombre) VALUES
-    ('Sistemas'),
-    ('Ingeniería Industrial'),
-    ('Ciencias Básicas'),
-    ('Administración'),
-    ('Dirección Académica');
-
-INSERT INTO categoria (nombre, descripcion) VALUES
-    ('Laptop', 'Computadoras portátiles'),
-    ('Proyector', 'Proyectores para aulas y eventos'),
-    ('Kit de electrónica', 'Arduino, Raspberry Pi y componentes'),
-    ('Tableta', 'iPad y tabletas Android'),
-    ('Cámara', 'Cámaras fotográficas y de video');
-
--- Usuarios de prueba (las contraseñas se guardan con password_hash de PHP)
---   lmendez y cruiz  -> rol Administrador, contraseña Admin2026
---   atorres y jsilva -> rol Consulta,      contraseña Consulta2026 (jsilva está inactivo)
-INSERT INTO usuario (nombre_completo, username, password_hash, rol, activo) VALUES
-    ('Laura Méndez Ortega', 'lmendez', '$2y$10$BYAI9RCJ2xh.osD0eG.steMa4UbioUPg6HTGEvVWumqNI5EOK9PqW', 'Administrador', 1),
-    ('Carlos Ruiz Delgado', 'cruiz',   '$2y$10$BYAI9RCJ2xh.osD0eG.steMa4UbioUPg6HTGEvVWumqNI5EOK9PqW', 'Administrador', 1),
-    ('Ana Torres Vázquez',  'atorres', '$2y$10$unvFIlNRKDErunAK5X/CyO..7QYMode5ywhpkjpXwyTtBVccmgZ3W', 'Consulta', 1),
-    ('Jorge Silva Nava',    'jsilva',  '$2y$10$unvFIlNRKDErunAK5X/CyO..7QYMode5ywhpkjpXwyTtBVccmgZ3W', 'Consulta', 0);
-
-INSERT INTO solicitante (numero_institucional, nombre, apellidos, id_departamento, correo, activo) VALUES
-    ('20231045', 'María Fernanda', 'López Ruiz',     1, 'mflopez@institucion.edu.mx', 1),
-    ('20220871', 'José Antonio',   'Hernández Cruz', 2, 'jahernandez@institucion.edu.mx', 1),
-    ('EMP-0142', 'Patricia',       'Gómez Salas',    3, 'pgomez@institucion.edu.mx', 1),
-    ('20241203', 'Luis Ángel',     'Ramírez Torres', 1, 'laramirez@institucion.edu.mx', 1),
-    ('EMP-0098', 'Roberto',        'Castillo Mena',  4, 'rcastillo@institucion.edu.mx', 1),
-    ('20230512', 'Daniela',        'Ortiz Vega',     2, 'dortiz@institucion.edu.mx', 0);
-
--- El estado de cada equipo coincide con sus prestamos de abajo
-INSERT INTO equipo (num_inventario, descripcion, id_categoria, marca, modelo, estado, condicion, observaciones) VALUES
-    ('LAP-001', 'Laptop Dell Latitude 5440',     1, 'Dell',         'Latitude 5440',  'Prestado',      'Bueno',   NULL),
-    ('LAP-002', 'Laptop Dell Latitude 5440',     1, 'Dell',         'Latitude 5440',  'Disponible',    'Bueno',   NULL),
-    ('LAP-003', 'Laptop HP ProBook 450 G9',      1, 'HP',           'ProBook 450 G9', 'Prestado',      'Regular', NULL),
-    ('LAP-004', 'Laptop Lenovo ThinkPad E14',    1, 'Lenovo',       'ThinkPad E14',   'Mantenimiento', 'Dañado',  'Bisagra rota, en revisión'),
-    ('PRY-001', 'Proyector Epson PowerLite E20', 2, 'Epson',        'PowerLite E20',  'Prestado',      'Bueno',   NULL),
-    ('PRY-002', 'Proyector BenQ MS560',          2, 'BenQ',         'MS560',          'Disponible',    'Bueno',   NULL),
-    ('KIT-001', 'Kit Arduino Uno R3',            3, 'Arduino',      'Uno R3',         'Prestado',      'Bueno',   NULL),
-    ('KIT-002', 'Kit Raspberry Pi 5',            3, 'Raspberry Pi', 'Pi 5 8GB',       'Disponible',    'Bueno',   NULL),
-    ('TAB-001', 'iPad 10a generación',           4, 'Apple',        'iPad 10',        'Prestado',      'Bueno',   NULL),
-    ('CAM-001', 'Cámara Canon EOS Rebel T7',     5, 'Canon',        'EOS Rebel T7',   'Disponible',    'Regular', NULL),
-    ('PRY-003', 'Proyector Epson X41',           2, 'Epson',        'X41',            'Baja',          'Dañado',  'Lámpara fundida, ya no tiene reparación'),
-    ('LAP-005', 'Laptop HP ProBook 450 G9',      1, 'HP',           'ProBook 450 G9', 'Disponible',    'Bueno',   NULL);
-
+-- Datos de prueba de esta tabla
 -- Prestamos ya devueltos
 INSERT INTO prestamo (id_equipo, id_solicitante, id_usuario_entrega, fecha_prestamo, fecha_devolucion_prevista,
                       fecha_devolucion_real, id_usuario_recibe, condicion_devolucion, observaciones) VALUES
@@ -239,3 +254,235 @@ INSERT INTO prestamo (id_equipo, id_solicitante, id_usuario_entrega, fecha_prest
     (5, 3, 2, NOW() - INTERVAL 1 HOUR, CURDATE(),                  'Para el evento del auditorio'),
     (9, 4, 1, NOW() - INTERVAL 1 DAY,  CURDATE() + INTERVAL 3 DAY, NULL),
     (3, 5, 1, NOW() - INTERVAL 2 HOUR, CURDATE() + INTERVAL 7 DAY, NULL);
+
+-- ====== 02_funciones/fn_dias_retraso.sql ======
+DELIMITER $$
+
+-- -------------------------------------------------------------
+-- FUNCIÓN fn_dias_retraso
+-- Devuelve cuántos días de retraso lleva un préstamo.
+--   Préstamo activo:   días entre la fecha prevista y hoy.
+--   Préstamo devuelto: días entre la fecha prevista y la devolución real.
+-- Si no hay retraso (o el préstamo no existe) devuelve 0.
+-- Uso: SELECT id_prestamo, fn_dias_retraso(id_prestamo) FROM prestamo;
+-- -------------------------------------------------------------
+DROP FUNCTION IF EXISTS fn_dias_retraso$$
+CREATE FUNCTION fn_dias_retraso(p_id_prestamo INT)
+RETURNS INT
+NOT DETERMINISTIC
+READS SQL DATA
+BEGIN
+    DECLARE v_prevista DATE;
+    DECLARE v_real DATETIME;
+    DECLARE v_encontrado INT DEFAULT 0;
+
+    SELECT fecha_devolucion_prevista, fecha_devolucion_real, 1
+      INTO v_prevista, v_real, v_encontrado
+      FROM prestamo
+     WHERE id_prestamo = p_id_prestamo;
+
+    IF v_encontrado = 0 THEN
+        RETURN 0;
+    END IF;
+
+    RETURN GREATEST(DATEDIFF(COALESCE(DATE(v_real), CURDATE()), v_prevista), 0);
+END$$
+
+DELIMITER ;
+
+-- ====== 03_procedimientos/sp_registrar_devolucion.sql ======
+DELIMITER $$
+
+-- -------------------------------------------------------------
+-- PROCEDIMIENTO sp_registrar_devolucion
+-- Registra la devolución de un préstamo activo dentro de una transacción.
+-- Devuelve en p_estado_equipo el estado en que quedó el equipo
+-- (Disponible o Mantenimiento), que decide el trigger
+-- trg_prestamo_despues_actualizar según la condición.
+-- Uso: CALL sp_registrar_devolucion(6, 1, 'Bueno', NULL, @estado);
+--      SELECT @estado;
+-- -------------------------------------------------------------
+DROP PROCEDURE IF EXISTS sp_registrar_devolucion$$
+CREATE PROCEDURE sp_registrar_devolucion(
+    IN  p_id_prestamo    INT,
+    IN  p_id_usuario     INT,
+    IN  p_condicion      VARCHAR(10) CHARACTER SET utf8mb4,
+    IN  p_observaciones  TEXT,
+    OUT p_estado_equipo  VARCHAR(20)
+)
+BEGIN
+    DECLARE v_equipo INT DEFAULT NULL;
+    DECLARE v_real DATETIME DEFAULT NULL;
+    DECLARE v_usuario_activo TINYINT DEFAULT NULL;
+
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN
+        ROLLBACK;
+        RESIGNAL;
+    END;
+
+    IF p_condicion IS NULL OR p_condicion NOT IN ('Bueno', 'Regular', 'Dañado') THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Elige la condición en que llega el equipo';
+    END IF;
+
+    START TRANSACTION;
+
+    SELECT id_equipo, fecha_devolucion_real INTO v_equipo, v_real
+      FROM prestamo WHERE id_prestamo = p_id_prestamo FOR UPDATE;
+    IF v_equipo IS NULL OR v_real IS NOT NULL THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Ese préstamo ya fue devuelto';
+    END IF;
+
+    SELECT activo INTO v_usuario_activo FROM usuario WHERE id_usuario = p_id_usuario;
+    IF v_usuario_activo IS NULL OR v_usuario_activo = 0 THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'El usuario que recibe no existe o está inactivo';
+    END IF;
+
+    -- Al poner fecha_devolucion_real, equipo_activo queda NULL y el equipo
+    -- puede prestarse otra vez; el trigger actualiza estado y condición
+    UPDATE prestamo
+       SET fecha_devolucion_real = NOW(),
+           id_usuario_recibe = p_id_usuario,
+           condicion_devolucion = p_condicion,
+           observaciones = NULLIF(CONCAT_WS(' | ', observaciones, NULLIF(p_observaciones, '')), '')
+     WHERE id_prestamo = p_id_prestamo;
+
+    SELECT estado INTO p_estado_equipo FROM equipo WHERE id_equipo = v_equipo;
+
+    COMMIT;
+END$$
+
+DELIMITER ;
+
+-- ====== 03_procedimientos/sp_registrar_prestamo.sql ======
+DELIMITER $$
+
+-- -------------------------------------------------------------
+-- PROCEDIMIENTO sp_registrar_prestamo
+-- Registra un préstamo dentro de una transacción.
+-- FOR UPDATE bloquea la fila del equipo, así dos encargados no pueden
+-- prestar el mismo equipo al mismo tiempo. Si algo falla se hace
+-- ROLLBACK y se devuelve el error. El cambio de estado del equipo
+-- lo hace el trigger trg_prestamo_despues_insertar.
+-- Uso: CALL sp_registrar_prestamo(2, 1, 1, CURDATE() + INTERVAL 3 DAY, 'Con cargador', @id);
+--      SELECT @id;
+-- -------------------------------------------------------------
+DROP PROCEDURE IF EXISTS sp_registrar_prestamo$$
+CREATE PROCEDURE sp_registrar_prestamo(
+    IN  p_id_equipo      INT,
+    IN  p_id_solicitante INT,
+    IN  p_id_usuario     INT,
+    IN  p_fecha_prevista DATE,
+    IN  p_observaciones  TEXT,
+    OUT p_id_prestamo    INT
+)
+BEGIN
+    DECLARE v_estado VARCHAR(20) DEFAULT NULL;
+    DECLARE v_usuario_activo TINYINT DEFAULT NULL;
+
+    -- Si ocurre cualquier error SQL se deshace todo y se vuelve a lanzar
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN
+        ROLLBACK;
+        RESIGNAL;
+    END;
+
+    START TRANSACTION;
+
+    SELECT estado INTO v_estado FROM equipo WHERE id_equipo = p_id_equipo FOR UPDATE;
+    IF v_estado IS NULL THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'El equipo no existe';
+    END IF;
+    IF v_estado <> 'Disponible' THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Ese equipo ya no está disponible';
+    END IF;
+
+    SELECT activo INTO v_usuario_activo FROM usuario WHERE id_usuario = p_id_usuario;
+    IF v_usuario_activo IS NULL OR v_usuario_activo = 0 THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'El usuario que entrega no existe o está inactivo';
+    END IF;
+
+    IF p_fecha_prevista IS NULL OR p_fecha_prevista < CURDATE() THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'La fecha de devolución no puede ser antes de hoy';
+    END IF;
+    IF p_fecha_prevista > CURDATE() + INTERVAL 1 YEAR THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'El préstamo no puede durar más de un año';
+    END IF;
+
+    -- El trigger revisa al solicitante y pone el equipo en Prestado
+    INSERT INTO prestamo (id_equipo, id_solicitante, id_usuario_entrega, fecha_devolucion_prevista, observaciones)
+    VALUES (p_id_equipo, p_id_solicitante, p_id_usuario, p_fecha_prevista, p_observaciones);
+
+    SET p_id_prestamo = LAST_INSERT_ID();
+
+    COMMIT;
+END$$
+
+DELIMITER ;
+
+-- ====== 04_triggers/prestamo.sql ======
+DELIMITER $$
+
+-- -------------------------------------------------------------
+-- TRIGGER BEFORE INSERT en prestamo
+-- Antes de guardar un préstamo activo comprueba que el equipo esté
+-- Disponible y que el solicitante esté activo. Si no, cancela el
+-- INSERT con un error (SQLSTATE 45000) y el mensaje se muestra en la app.
+-- Así la regla se cumple aunque alguien inserte desde fuera de la app.
+-- -------------------------------------------------------------
+DROP TRIGGER IF EXISTS trg_prestamo_antes_insertar$$
+CREATE TRIGGER trg_prestamo_antes_insertar
+BEFORE INSERT ON prestamo
+FOR EACH ROW
+BEGIN
+    DECLARE v_estado VARCHAR(20) DEFAULT NULL;
+    DECLARE v_activo TINYINT DEFAULT NULL;
+
+    IF NEW.fecha_devolucion_real IS NULL THEN
+        SELECT estado INTO v_estado FROM equipo WHERE id_equipo = NEW.id_equipo;
+        IF v_estado IS NULL OR v_estado <> 'Disponible' THEN
+            SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Ese equipo ya no está disponible';
+        END IF;
+
+        SELECT activo INTO v_activo FROM solicitante WHERE id_solicitante = NEW.id_solicitante;
+        IF v_activo IS NULL OR v_activo = 0 THEN
+            SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'El solicitante no existe o está inactivo';
+        END IF;
+    END IF;
+END$$
+
+-- -------------------------------------------------------------
+-- TRIGGER AFTER INSERT en prestamo
+-- Cuando se registra un préstamo activo, el equipo pasa a Prestado.
+-- -------------------------------------------------------------
+DROP TRIGGER IF EXISTS trg_prestamo_despues_insertar$$
+CREATE TRIGGER trg_prestamo_despues_insertar
+AFTER INSERT ON prestamo
+FOR EACH ROW
+BEGIN
+    IF NEW.fecha_devolucion_real IS NULL THEN
+        UPDATE equipo SET estado = 'Prestado' WHERE id_equipo = NEW.id_equipo;
+    END IF;
+END$$
+
+-- -------------------------------------------------------------
+-- TRIGGER AFTER UPDATE en prestamo
+-- Cuando un préstamo pasa de activo a devuelto, actualiza el equipo:
+--   condición Dañado  -> estado Mantenimiento (nadie lo presta así)
+--   otra condición    -> estado Disponible
+-- y le guarda la condición en que regresó.
+-- -------------------------------------------------------------
+DROP TRIGGER IF EXISTS trg_prestamo_despues_actualizar$$
+CREATE TRIGGER trg_prestamo_despues_actualizar
+AFTER UPDATE ON prestamo
+FOR EACH ROW
+BEGIN
+    IF OLD.fecha_devolucion_real IS NULL AND NEW.fecha_devolucion_real IS NOT NULL THEN
+        UPDATE equipo
+           SET estado = IF(NEW.condicion_devolucion = 'Dañado', 'Mantenimiento', 'Disponible'),
+               condicion = NEW.condicion_devolucion
+         WHERE id_equipo = NEW.id_equipo;
+    END IF;
+END$$
+
+DELIMITER ;

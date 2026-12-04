@@ -64,7 +64,7 @@ Son siete páginas que están en la carpeta web, el inicio de sesión, el panel 
 
 Los formularios tienen los mismos campos que las tablas de la base de datos y usan los mismos nombres, por ejemplo id_equipo o fecha_devolucion_prevista, para que en el siguiente avance solo haya que recibirlos en PHP.
 
-Todas las páginas comparten un solo archivo de estilos en css/estilos.css y un solo archivo de JavaScript en js/app.js, de modo que si cambio un color o un comportamiento se cambia en todo el sistema.
+Todas las páginas comparten los mismos estilos y el mismo JavaScript, de modo que si cambio un color o un comportamiento se cambia en todo el sistema. Al principio eran un solo archivo de estilos y uno de JavaScript, y después los dividí por tema como explico en la sección de cómo está organizado el repo.
 
 El diseño es responsivo, en computadora el menú está fijo a la izquierda y en el celular se esconde y se abre con un botón, y las tablas se convierten en tarjetas para que no haya que moverse de lado.
 
@@ -102,8 +102,30 @@ Para correrlo en XAMPP se copia la carpeta web dentro de htdocs, se copia config
 
 Cómo está organizado el repo
 
-En la carpeta sql van los scripts de la base de datos, en la carpeta web van las páginas del sistema en PHP con sus estilos y su JavaScript, dentro de web/includes van la conexión, la sesión y la plantilla que comparten todas las páginas, y en la carpeta docs van el diagrama y la documentación.
+El repo tiene tres carpetas, sql para la base de datos, web para el sistema y docs para el diagrama y el manual, y dentro de cada una cada cosa está en su propio archivo para saber dónde buscar cuando haya que cambiar algo.
 
-Lo que falta
+En la carpeta sql hay un archivo por cada objeto de la base de datos, repartidos en carpetas numeradas en el orden en que se ejecutan. La carpeta 00_base borra las tablas anteriores, 01_tablas tiene una tabla por archivo (departamento, categoria, usuario, solicitante, equipo y prestamo) y debajo de cada tabla van sus datos de prueba, para tener juntos la tabla y su información, 02_funciones tiene fn_dias_retraso, 03_procedimientos tiene sp_registrar_prestamo y sp_registrar_devolucion, y 04_triggers tiene los tres triggers de la tabla prestamo. La carpeta 05_pruebas tiene los ejemplos de uso y no se importa. Los archivos de las funciones, los procedimientos y los triggers empiezan con DROP IF EXISTS, así que si hay que cambiar uno solo se edita su archivo y se ejecuta nada más ese, sin tocar las tablas. El archivo base_datos.sql que se importa no se edita a mano, se genera juntando todos con el comando php construir.php dentro de la carpeta sql, y ya viene armado en el repo. El archivo administracion.sql queda aparte porque lo corre quien administra el servidor.
 
-Para la entrega final falta el procedimiento almacenado, la función, el trigger, el script de usuarios y privilegios de la base y el manual de instalación.
+En la carpeta web cada página tiene un archivo corto en la raíz, como equipos.php, que solo carga tres piezas que están en web/paginas/equipos. El archivo acciones.php tiene lo que pasa cuando se manda un formulario, o sea agregar, editar o dar de baja, el archivo consultas.php tiene los SELECT con los datos que se muestran, y el archivo vista.php tiene el HTML. Lo mismo pasa con index, prestamos, solicitantes, catalogos y usuarios, y el login, que tiene el HTML más grande, se divide además en escena.php con el dibujo del fondo, portada.php con el texto y formulario.php con el cuadro de usuario y contraseña.
+
+Lo que comparten todas las páginas está en web/includes, repartido por tema. El archivo bd.php tiene la conexión, sesion.php tiene el usuario y los permisos, csrf.php tiene la protección de los formularios, avisos.php los avisos de una sola vez, validacion.php lo que se acepta en cada campo, utilidades.php y formato.php las funciones de apoyo, plantilla.php el menú y la estructura de la página, etiquetas.php las etiquetas de color y recursos.php la lista de estilos y scripts que se cargan.
+
+Los estilos de web/css y el JavaScript de web/js están divididos por tema y numerados en el orden en que se cargan, por ejemplo 05_botones.css, 09_tablas.css o 08_validacion.js, y el orden está escrito en includes/recursos.php. Las carpetas includes, paginas y config llevan un archivo .htaccess que impide abrirlas desde el navegador.
+
+Avance 4, la programación en la base de datos
+
+En esta parte pasé la lógica importante del sistema de PHP a la propia base de datos, para que las reglas se cumplan siempre, aunque alguien inserte datos desde fuera de la aplicación. Está en las carpetas 03_funciones, 04_procedimientos y 05_triggers de sql, y queda al final de base_datos.sql, después de los datos de prueba, porque el trigger de inserción revisa el estado de los equipos y los datos de prueba ya traen equipos prestados.
+
+La función fn_dias_retraso recibe el id de un préstamo y devuelve cuántos días de retraso lleva, contando hasta hoy si sigue activo o hasta la fecha real si ya se devolvió, y devuelve 0 si no hay retraso.
+
+El procedimiento sp_registrar_prestamo registra un préstamo dentro de una transacción. Bloquea el equipo con FOR UPDATE, revisa que esté disponible, que el usuario esté activo y que la fecha prevista esté entre hoy y un año, guarda el préstamo y hace COMMIT, y si algo falla hace ROLLBACK y devuelve el error con un mensaje que la aplicación muestra tal cual. El procedimiento sp_registrar_devolucion hace lo mismo con la devolución y avisa en qué estado quedó el equipo.
+
+Hay tres triggers sobre la tabla prestamo. Uno se ejecuta antes de insertar y rechaza el préstamo si el equipo no está disponible o si el solicitante está inactivo, otro se ejecuta después de insertar y pone el equipo en Prestado, y el tercero se ejecuta cuando se registra la devolución y deja el equipo Disponible, o en Mantenimiento si regresó dañado, guardando también la condición en que llegó. Así el cambio de estado del equipo ya no depende de que PHP se acuerde de hacerlo.
+
+Con esto prestamos.php ya no repite la transacción, solo llama con CALL a los dos procedimientos y muestra el mensaje que regresan. En sql/06_pruebas hay ejemplos comentados para probar la función, los procedimientos y una transacción con ROLLBACK.
+
+El script sql/administracion.sql se ejecuta aparte y lo corre quien administra el servidor, después de base_datos.sql. Crea dos roles, rol_app_web y rol_consulta, y dos usuarios, app_prestamos para la aplicación y reportes_prestamos para sacar reportes. Apliqué el mínimo de privilegios, así que la aplicación puede leer, agregar y editar los registros pero no puede escribir directamente en la tabla prestamo, solo puede llamar a los procedimientos, y el usuario de reportes solo puede leer y ni siquiera ve la tabla usuario porque tiene los hashes de las contraseñas. Las contraseñas del script son de ejemplo y hay que cambiarlas, y las reales no se suben al repositorio.
+
+Probé que la aplicación con el usuario app_prestamos puede prestar con el procedimiento pero la base le niega un INSERT directo, un UPDATE directo y un DROP, y que el usuario de reportes no puede modificar nada ni ejecutar los procedimientos.
+
+El manual de instalación está en docs/manual_instalacion.pdf y explica cómo instalar, importar la base, configurar la conexión de PHP con MariaDB y subir el sistema por FTP.

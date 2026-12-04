@@ -1,0 +1,24 @@
+/* ---------- 7. Etiquetas de estado ---------- */
+
+.etiqueta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+.etiqueta::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+.etiqueta.verde { color: var(--verde); background: var(--verde-suave); }
+.etiqueta.azul  { color: var(--azul);  background: var(--azul-suave); }
+.etiqueta.ambar { color: var(--ambar); background: var(--ambar-suave); }
+.etiqueta.rojo  { color: var(--rojo);  background: var(--rojo-suave); }
+.etiqueta.gris  { color: var(--gris);  background: var(--gris-suave); }

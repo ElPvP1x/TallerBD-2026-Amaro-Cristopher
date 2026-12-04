@@ -1,0 +1,56 @@
+/* ---------- 5. Botones ---------- */
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 42px;
+    padding: 0 16px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    font: inherit;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background .2s, border-color .2s, transform .1s, box-shadow .2s;
+}
+.btn:active { transform: scale(.97); }
+
+.btn-primario { color: #fff; background: var(--primario); box-shadow: 0 4px 12px rgba(67, 56, 202, .25); }
+.btn-primario:hover { background: var(--primario-oscuro); }
+:root[data-tema="oscuro"] .btn-primario { color: #0b1120; }
+
+.btn-secundario { color: var(--texto); background: var(--superficie); border-color: var(--borde); }
+.btn-secundario:hover { background: var(--gris-suave); }
+
+.btn-peligro { color: #fff; background: #e11d48; }
+.btn-peligro:hover { background: #be123c; }
+
+.btn-fantasma { color: var(--texto-2); background: transparent; }
+.btn-fantasma:hover { color: var(--texto); background: var(--gris-suave); }
+
+.btn-chico { min-height: 34px; padding: 0 12px; font-size: 13px; border-radius: 8px; }
+
+/* Botón cuadrado solo con icono (editar, borrar, tema) */
+.btn-icono {
+    display: inline-grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border: 1px solid var(--borde);
+    border-radius: 10px;
+    color: var(--texto-2);
+    background: var(--superficie);
+    cursor: pointer;
+    transition: background .2s, color .2s;
+}
+.btn-icono:hover { color: var(--texto); background: var(--gris-suave); }
+.btn-icono.peligro:hover { color: var(--rojo); background: var(--rojo-suave); }
+.btn-icono:disabled { opacity: .35; cursor: not-allowed; background: var(--superficie); color: var(--texto-2); }
+
+/* El botón de tema muestra la luna o el sol según el modo */
+.tema .i-sol { display: none; }
+:root[data-tema="oscuro"] .tema .i-sol { display: inline-block; }
+:root[data-tema="oscuro"] .tema .i-luna { display: none; }

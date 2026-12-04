@@ -1,0 +1,30 @@
+-- Sistema de Control de Préstamos de Equipo Tecnológico
+-- Script de la base de datos - MariaDB
+-- Contiene: tablas (DDL), datos de prueba, función, procedimientos,
+-- triggers y ejemplos de transacciones
+--
+-- ESTE SCRIPT ESTÁ DIVIDIDO EN UN ARCHIVO POR OBJETO. Las carpetas van
+-- numeradas en el orden en que se ejecutan:
+--   00_base            Borrar las tablas anteriores (para empezar de cero)
+--   01_tablas          Una tabla por archivo, con sus datos de prueba debajo
+--   02_funciones       Una función por archivo
+--   03_procedimientos  Un procedimiento almacenado por archivo
+--   04_triggers        Los triggers de cada tabla en el archivo de esa tabla
+--   05_pruebas         Ejemplos de uso y de transacciones (no se importan)
+-- Las fechas de los préstamos de prueba se calculan a partir de hoy para que
+-- siempre haya préstamos activos, vencidos y devueltos al probar.
+-- Las funciones, procedimientos y triggers se crean DESPUÉS de las tablas con
+-- sus datos de prueba porque el trigger de inserción revisa el estado de los equipos, y
+-- los datos de prueba ya traen equipos marcados como Prestado.
+-- Requiere que el usuario tenga los privilegios CREATE ROUTINE, TRIGGER y
+-- EXECUTE sobre la base.
+--
+-- Cada archivo de 02, 03 y 04 empieza con DROP ... IF EXISTS: si hay que
+-- cambiar UN procedimiento o trigger, se edita su archivo y se ejecuta solo
+-- ese archivo, sin tocar los datos.
+--
+-- Para importar todo de una vez se usa base_datos.sql, que se genera con:
+--     php construir.php
+--
+-- El script se ejecuta dentro de la base de datos que ya este seleccionada
+-- (por ejemplo la base asignada en el servidor), por eso no crea la base.

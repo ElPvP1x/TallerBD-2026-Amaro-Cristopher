@@ -1,8 +1,19 @@
 <?php
-// Sesión del usuario, permisos, protección CSRF, avisos y funciones de apoyo
-// Todas las páginas incluyen este archivo primero
+// Sesión del usuario y permisos. Todas las páginas incluyen este archivo primero;
+// él mismo carga el resto de las piezas comunes:
+//   bd.php          conexión a MariaDB y consulta()
+//   utilidades.php  h(), redirigir(), valores()
+//   avisos.php      avisar() y tomar_aviso()
+//   csrf.php        protección de los formularios
+//   validacion.php  texto(), entero(), validar_texto()
+//   formato.php     fecha(), hora(), iniciales()
 
 require_once __DIR__ . '/bd.php';
+require_once __DIR__ . '/utilidades.php';
+require_once __DIR__ . '/avisos.php';
+require_once __DIR__ . '/csrf.php';
+require_once __DIR__ . '/validacion.php';
+require_once __DIR__ . '/formato.php';
 
 session_start([
     'cookie_httponly' => true,     // JavaScript no puede leer la cookie de sesión
@@ -55,98 +66,4 @@ function requiere_admin(): void
         avisar('Tu usuario es de consulta, no puede modificar registros', 'error');
         redirigir('index.php');
     }
-}
-
-
-/* ---------- Protección CSRF ----------
-   Cada formulario lleva un código secreto de la sesión. Si alguien intenta mandar
-   un formulario desde otra página, no tiene ese código y se rechaza */
-
-function token_csrf(): string
-{
-    if (empty($_SESSION['csrf'])) {
-        $_SESSION['csrf'] = bin2hex(random_bytes(32));
-    }
-    return $_SESSION['csrf'];
-}
-
-function campo_csrf(): string
-{
-    return '<input type="hidden" name="csrf" value="' . token_csrf() . '">';
-}
-
-function verificar_csrf(): void
-{
-    if (!hash_equals(token_csrf(), $_POST['csrf'] ?? '')) {
-        avisar('La página expiró, intenta de nuevo', 'error');
-        redirigir($_SERVER['PHP_SELF']);
-    }
-}
-
-
-/* ---------- Avisos de una sola vez (se muestran después de redirigir) ---------- */
-
-function avisar(string $texto, string $tipo = 'ok'): void
-{
-    $_SESSION['aviso'] = ['texto' => $texto, 'tipo' => $tipo];
-}
-
-function tomar_aviso(): ?array
-{
-    $aviso = $_SESSION['aviso'] ?? null;
-    unset($_SESSION['aviso']);
-    return $aviso;
-}
-
-
-/* ---------- Funciones de apoyo ---------- */
-
-// Escapa texto antes de imprimirlo en HTML (evita que alguien meta código con un nombre)
-function h(?string $texto): string
-{
-    return htmlspecialchars($texto ?? '', ENT_QUOTES, 'UTF-8');
-}
-
-function redirigir(string $pagina): void
-{
-    header('Location: ' . $pagina);
-    exit;
-}
-
-// Lee un texto del formulario sin espacios de más; si viene vacío regresa null
-function texto(string $campo): ?string
-{
-    $valor = trim($_POST[$campo] ?? '');
-    return $valor === '' ? null : $valor;
-}
-
-// Lee un número entero del formulario; si no es válido regresa null
-function entero(string $campo): ?int
-{
-    $valor = filter_var($_POST[$campo] ?? '', FILTER_VALIDATE_INT);
-    return $valor === false ? null : $valor;
-}
-
-function fecha(?string $valor): string
-{
-    return $valor ? date('d/m/Y', strtotime($valor)) : '';
-}
-
-function hora(?string $valor): string
-{
-    return $valor ? date('H:i', strtotime($valor)) : '';
-}
-
-// Iniciales para el avatar: "Laura Méndez Ortega" -> "LM"
-function iniciales(string $nombre): string
-{
-    $partes = preg_split('/\s+/', trim($nombre));
-    $letras = mb_substr($partes[0], 0, 1) . mb_substr($partes[1] ?? '', 0, 1);
-    return mb_strtoupper($letras);
-}
-
-// Convierte una fila en JSON para data-valores (llena el formulario al editar)
-function valores(array $datos): string
-{
-    return h(json_encode($datos, JSON_UNESCAPED_UNICODE));
 }

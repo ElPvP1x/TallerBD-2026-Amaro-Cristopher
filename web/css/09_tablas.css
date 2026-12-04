@@ -1,0 +1,44 @@
+/* ---------- 9. Tablas ---------- */
+
+.tabla-caja { overflow-x: auto; }
+
+.tabla { width: 100%; border-collapse: collapse; }
+.tabla th {
+    padding: 12px 20px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .04em;
+    text-align: left;
+    text-transform: uppercase;
+    color: var(--texto-2);
+    background: var(--superficie-2);
+    border-bottom: 1px solid var(--borde);
+    white-space: nowrap;
+}
+.tabla td {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--borde);
+    vertical-align: middle;
+}
+.tabla tbody tr { transition: background .15s; }
+.tabla tbody tr:hover { background: var(--superficie-2); }
+.tabla tbody tr:last-child td { border-bottom: none; }
+
+.celda-principal { font-weight: 600; }
+.celda-sub { display: block; font-size: 13px; font-weight: 400; color: var(--texto-2); }
+.codigo { font-family: Consolas, "Courier New", monospace; font-size: 13px; color: var(--texto-2); }
+.texto-rojo { color: var(--rojo); font-weight: 600; }
+.acciones { display: flex; gap: 6px; justify-content: flex-end; }
+td.acciones { display: table-cell; text-align: right; white-space: nowrap; }
+td.acciones > * { margin-left: 4px; }
+
+/* Fila que aparece cuando el buscador no encuentra nada */
+.sin-resultados td { padding: 40px 20px; text-align: center; color: var(--texto-2); }
+.oculta { display: none; }
+
+.pie-tabla {
+    padding: 14px 20px;
+    font-size: 13px;
+    color: var(--texto-2);
+    border-top: 1px solid var(--borde);
+}

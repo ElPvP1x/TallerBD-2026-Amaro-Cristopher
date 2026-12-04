@@ -1,0 +1,94 @@
+/* ---------- 15. Responsivo ---------- */
+
+@media (max-width: 1100px) {
+    .resumen { grid-template-columns: repeat(2, 1fr); }
+    .dos-columnas, .dos-iguales { grid-template-columns: 1fr; }
+}
+
+/* Tablet chica y celular: el menú lateral se esconde y sale con el botón */
+@media (max-width: 900px) {
+    .app { grid-template-columns: 1fr; }
+
+    .lateral {
+        position: fixed;
+        left: 0;
+        z-index: 30;
+        width: var(--ancho-menu);
+        transform: translateX(-100%);
+        transition: transform .35s var(--curva);
+    }
+    .menu-abierto .lateral { transform: none; box-shadow: var(--sombra-alta); }
+
+    .velo {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 20;
+        background: rgba(15, 23, 42, .45);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity .3s;
+    }
+    .menu-abierto .velo { opacity: 1; pointer-events: auto; }
+
+    .barra .btn-menu { display: inline-grid; }
+    .barra { padding: 12px 16px; }
+    .contenido { padding: 20px 16px 40px; }
+
+    /* Portada en celular */
+    .nav-portada { left: 12px; right: 12px; top: 12px; }
+    .nav-portada .marca-sub { display: none; }
+    .portada-texto { padding-top: 19vh; }
+    .portada-texto p { font-size: 16px; }
+    .login-caja { padding: 28px 22px 22px; }
+}
+
+/* Celular: cada fila de la tabla se vuelve una tarjeta */
+@media (max-width: 640px) {
+    .resumen { gap: 12px; }
+    .dato { padding: 16px; }
+    .dato-numero { font-size: 26px; }
+    .encabezado h1 { font-size: 22px; }
+    .encabezado .btn { width: 100%; }
+    .formulario { grid-template-columns: 1fr; }
+    .buscador { max-width: none; }
+    .barra .ruta { display: none; }
+
+    .tabla thead { display: none; }
+    .tabla, .tabla tbody, .tabla tr, .tabla td { display: block; width: 100%; }
+    .tabla tbody tr { padding: 12px 16px; border-bottom: 1px solid var(--borde); }
+    .tabla tbody tr:last-child { border-bottom: none; }
+    .tabla td {
+        padding: 6px 0;
+        border: none;
+        text-align: right;
+        overflow: hidden;   /* para que la celda abarque al título flotante */
+    }
+    /* El nombre de la columna sale del atributo data-titulo de cada celda
+       y se pone a la izquierda; el dato queda a la derecha */
+    .tabla td::before {
+        content: attr(data-titulo);
+        float: left;
+        margin-right: 16px;
+        padding-top: 2px;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        color: var(--texto-2);
+    }
+    .tabla td .persona { justify-content: flex-end; text-align: right; }
+    .tabla td.acciones { display: block; padding-top: 10px; }
+    .tabla td.acciones:empty { display: none; }
+    .tabla td.acciones::before { content: none; }
+    .tabla tr.sin-resultados td { text-align: center; }
+    .tabla tr.sin-resultados td::before { content: none; }
+
+    .ventana-pie .btn { flex: 1; }
+    .avisos { left: 16px; right: 16px; }
+}
+
+/* Si la persona pidió menos movimiento en su sistema, se quitan las animaciones */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .aparecer { opacity: 1; transform: none; }
+}

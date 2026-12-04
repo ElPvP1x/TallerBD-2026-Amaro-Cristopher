@@ -2,6 +2,9 @@
 // Parte de arriba y de abajo que comparten todas las páginas internas
 // (cabecera, menú lateral, barra superior, scripts y avisos)
 
+require_once __DIR__ . '/recursos.php';
+require_once __DIR__ . '/etiquetas.php';
+
 function encabezado(string $titulo, string $seccion, string $grupo): void
 {
     $usuario = usuario_actual();
@@ -34,7 +37,7 @@ function encabezado(string $titulo, string $seccion, string $grupo): void
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= h($titulo) ?> · Préstamos de equipo</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%234338ca%27/%3E%3Crect x=%278%27 y=%279%27 width=%2716%27 height=%2710%27 rx=%271.5%27 fill=%27none%27 stroke=%27white%27 stroke-width=%272%27/%3E%3Cpath d=%27M6 23h20%27 stroke=%27white%27 stroke-width=%272%27 stroke-linecap=%27round%27/%3E%3C/svg%3E">
-    <link rel="stylesheet" href="css/estilos.css">
+    <?= hojas_estilo() ?>
     <!-- Aplica el modo oscuro antes de dibujar la página para que no parpadee -->
     <script>try { if (localStorage.getItem('tema') === 'oscuro') document.documentElement.dataset.tema = 'oscuro'; } catch (e) {}</script>
 </head>
@@ -98,19 +101,12 @@ function pie(): void
     </div>
 
     <?php if ($aviso): ?>
-        <!-- app.js muestra este aviso al cargar la página -->
+        <!-- js/03_avisos.js muestra este aviso al cargar la página -->
         <div hidden data-aviso="<?= h($aviso['texto']) ?>" data-aviso-tipo="<?= h($aviso['tipo']) ?>"></div>
     <?php endif; ?>
 
-    <script src="js/app.js"></script>
+    <?= scripts() ?>
 </body>
 </html>
     <?php
-}
-
-// Etiqueta de color para el estado de un equipo
-function etiqueta_estado_equipo(string $estado): string
-{
-    $colores = ['Disponible' => 'verde', 'Prestado' => 'azul', 'Mantenimiento' => 'ambar', 'Baja' => 'gris'];
-    return '<span class="etiqueta ' . ($colores[$estado] ?? 'gris') . '">' . h($estado) . '</span>';
 }

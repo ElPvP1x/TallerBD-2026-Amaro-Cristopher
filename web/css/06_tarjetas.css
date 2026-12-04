@@ -1,0 +1,93 @@
+/* ---------- 6. Tarjetas y resumen ---------- */
+
+.tarjeta {
+    background: var(--superficie);
+    border: 1px solid var(--borde);
+    border-radius: var(--radio);
+    box-shadow: var(--sombra);
+}
+.tarjeta-cabeza {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 18px 20px;
+    border-bottom: 1px solid var(--borde);
+}
+.tarjeta-cabeza h2 { font-size: 16px; }
+.tarjeta-cabeza p { font-size: 13px; color: var(--texto-2); }
+.tarjeta-cuerpo { padding: 20px; }
+
+.resumen {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+}
+.dato {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 20px;
+    transition: transform .25s var(--curva), box-shadow .25s;
+}
+.dato:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(15, 23, 42, .08); }
+.dato-icono {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+}
+.dato-numero { font-size: 32px; font-weight: 700; letter-spacing: -.03em; line-height: 1; }
+.dato-texto { color: var(--texto-2); font-size: 14px; }
+
+.dato.verde .dato-icono, .actividad .verde { color: var(--verde); background: var(--verde-suave); }
+.dato.azul  .dato-icono, .actividad .azul  { color: var(--azul);  background: var(--azul-suave); }
+.dato.rojo  .dato-icono, .actividad .rojo  { color: var(--rojo);  background: var(--rojo-suave); }
+.dato.ambar .dato-icono, .actividad .ambar { color: var(--ambar); background: var(--ambar-suave); }
+
+.dos-columnas {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+    gap: 16px;
+    align-items: start;
+}
+.columna { display: grid; gap: 16px; }
+.dos-iguales { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+
+/* Formulario corto dentro de una tarjeta (catálogos) */
+.agregar-rapido { display: flex; gap: 8px; align-items: flex-start; padding: 16px 20px; border-bottom: 1px solid var(--borde); }
+.agregar-rapido .campo { flex: 1; }
+
+/* Celda con avatar y nombre (usuarios) */
+.persona { display: flex; align-items: center; gap: 12px; }
+
+/* Barra de ocupación del inventario */
+.barra-uso {
+    display: flex;
+    height: 12px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--gris-suave);
+}
+.barra-uso span { width: 0; height: 100%; transition: width 1.2s var(--curva); }
+.leyenda { display: grid; gap: 10px; margin-top: 18px; }
+.leyenda div { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+.leyenda b { margin-left: auto; }
+.punto { width: 10px; height: 10px; border-radius: 3px; }
+
+/* Lista de actividad reciente */
+.actividad { list-style: none; margin: 0; padding: 0; }
+.actividad li {
+    display: flex;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px dashed var(--borde);
+}
+.actividad li:first-child { padding-top: 0; }
+.actividad li:last-child { border-bottom: none; padding-bottom: 0; }
+.actividad .dato-icono { width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0; }
+.actividad p { font-size: 14px; }
+.actividad small { color: var(--texto-2); font-size: 12px; }

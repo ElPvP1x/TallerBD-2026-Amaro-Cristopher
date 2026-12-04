@@ -1,0 +1,59 @@
+/* ---------- 11. Ventanas (dialog) ---------- */
+
+.ventana {
+    width: min(560px, calc(100% - 32px));
+    max-height: calc(100vh - 48px);
+    padding: 0;
+    border: 1px solid var(--borde);
+    border-radius: 18px;
+    color: var(--texto);
+    background: var(--superficie);
+    box-shadow: var(--sombra-alta);
+}
+.ventana::backdrop { background: rgba(15, 23, 42, .5); backdrop-filter: blur(3px); }
+.ventana[open] { animation: entrar .35s var(--curva); }
+.ventana[open]::backdrop { animation: aparecer .3s ease; }
+
+.ventana-cabeza {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 20px 24px 0;
+}
+.ventana-cabeza h2 { font-size: 18px; }
+.ventana-cabeza p { margin-top: 2px; font-size: 13px; color: var(--texto-2); }
+.ventana-cuerpo { padding: 20px 24px; }
+.ventana-pie {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 16px 24px;
+    background: var(--superficie-2);
+    border-top: 1px solid var(--borde);
+}
+.ventana.chica { width: min(420px, calc(100% - 32px)); }
+.aviso-icono {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    margin-bottom: 14px;
+    border-radius: 50%;
+    color: var(--rojo);
+    background: var(--rojo-suave);
+}
+.resumen-prestamo {
+    display: grid;
+    gap: 4px;
+    margin-bottom: 18px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: var(--superficie-2);
+    border: 1px solid var(--borde);
+    font-size: 14px;
+}
+.resumen-prestamo span { color: var(--texto-2); }
+
+@keyframes entrar { from { opacity: 0; transform: translateY(16px) scale(.97); } }
+@keyframes aparecer { from { opacity: 0; } }
